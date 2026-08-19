@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — ARTES STUDIO</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500&display=swap');
+
+:root{
+  --ink:#050505;
+  --ink-2:#121212;
+  --gold:#3FAE85;
+  --gold-light:#5FC79E;
+  --gold-ink:#7EE3B8;
+  --ivory:#F3F2EE;
+  --ivory-dim:rgba(243,242,238,0.6);
+  --border-soft:rgba(243,242,238,0.12);
+  --border-mid:rgba(243,242,238,0.25);
+
+  --status-received:#9BA3AC;
+  --status-in-progress:#3FAE85;
+  --status-awaiting:#D9A441;
+  --status-complete:#5FC79E;
+  --status-hold:#C15B4A;
+}
+
+*{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  background:var(--ink);
+  color:var(--ivory);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+}
+
+header.nav{
+  display:flex; justify-content:space-between; align-items:center;
+  padding:26px 5vw;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px; letter-spacing:0.08em; text-transform:uppercase;
+  border-bottom:1px solid var(--border-soft);
+}
+.nav-mark{ color:var(--ivory); text-decoration:none; }
+.nav-mark span{ color:var(--gold-ink); }
+
+main{
+  max-width:1000px;
+  margin:0 auto;
+  padding:60px 5vw 100px 5vw;
+}
+
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px; letter-spacing:0.14em; text-transform:uppercase;
+  color:var(--gold-ink);
+  margin:0 0 16px 0;
+}
+h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:600;
+  font-size:clamp(28px, 4.2vw, 40px);
+  margin:0 0 16px 0;
+}
+.intro{
+  font-size:15px; line-height:1.6;
+  color:var(--ivory-dim);
+  max-width:520px;
+  margin:0 0 40px 0;
+}
+
+/* ---------- auth ---------- */
+#auth-view{ max-width:400px; }
+.field{ margin-bottom:20px; }
+label{
+  display:block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+  color:var(--ivory);
+  margin-bottom:8px;
+}
+input[type="email"], input[type="password"]{
+  width:100%;
+  background:transparent;
+  border:none;
+  border-bottom:1px solid var(--border-mid);
+  color:var(--ivory);
+  font-family:'Inter',sans-serif;
+  font-size:15px;
+  padding:10px 2px;
+  outline:none;
+}
+input:focus{ border-color:var(--gold-ink); }
+.btn{
+  display:inline-block;
+  background:var(--gold);
+  color:var(--ink);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px; letter-spacing:0.05em; text-transform:uppercase;
+  padding:14px 24px;
+  border:none;
+  border-radius:2px;
+  cursor:pointer;
+  margin-top:8px;
+}
+.btn:hover{ background:var(--gold-light); }
+.auth-error{
+  font-size:13px; color:var(--status-hold);
+  margin-top:12px; display:none;
+}
+.auth-error.is-visible{ display:block; }
+.password-field{ position:relative; }
+.password-field input{ padding-right:52px; }
+.password-toggle{
+  position:absolute; right:0; bottom:10px;
+  background:none; border:none; cursor:pointer;
+  color:var(--gold-ink);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; letter-spacing:0.04em; text-transform:uppercase;
+  padding:4px;
+}
+.forgot-link{
+  color:var(--ivory-dim);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px; letter-spacing:0.02em;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  display:inline-block;
+  margin-top:6px;
+}
+.forgot-link:hover{ color:var(--ivory); }
+
+/* ---------- dashboard ---------- */
+#dashboard-view{ display:none; }
+.dash-header{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  margin-bottom:28px; gap:20px; flex-wrap:wrap;
+}
+.logout-btn{
+  background:none; border:1px solid var(--border-mid);
+  color:var(--ivory);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px; letter-spacing:0.05em; text-transform:uppercase;
+  padding:10px 18px;
+  border-radius:2px;
+  cursor:pointer;
+}
+.logout-btn:hover{ border-color:var(--ivory); }
+
+.filter-row{
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:24px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px; letter-spacing:0.04em; text-transform:uppercase;
+  color:var(--ivory-dim);
+}
+select.status-filter{
+  background:var(--ink-2);
+  color:var(--ivory);
+  border:1px solid var(--border-mid);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  padding:8px 10px;
+  border-radius:2px;
+}
+
+.empty-state{
+  padding:40px 0;
+  color:var(--ivory-dim);
+  font-size:14px;
+  border-top:1px solid var(--border-soft);
+}
+.not-authorized{
+  color:var(--status-hold);
+  font-size:14px;
+  padding:20px 0;
+}
+
+.commission-list{ display:flex; flex-direction:column; gap:16px; }
+.commission-card{
+  border:1px solid var(--border-soft);
+  padding:22px 24px;
+}
+.commission-top{
+  display:flex; justify-content:space-between; align-items:flex-start;
+  gap:16px; margin-bottom:10px; flex-wrap:wrap;
+}
+.commission-name{
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:600;
+  font-size:17px;
+  margin:0;
+}
+.commission-client{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12px;
+  color:var(--gold-ink);
+  margin:4px 0 0 0;
+}
+.commission-meta{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; letter-spacing:0.03em;
+  color:var(--ivory-dim);
+  margin:6px 0 0 0;
+}
+select.status-select{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; letter-spacing:0.05em; text-transform:uppercase;
+  padding:7px 10px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  color:var(--ink);
+}
+.status-received{ background:var(--status-received); }
+.status-in_progress{ background:var(--status-in-progress); }
+.status-awaiting_approval{ background:var(--status-awaiting); }
+.status-complete{ background:var(--status-complete); }
+.status-on_hold{ background:var(--status-hold); color:var(--ivory); }
+
+.commission-details{
+  font-size:13px; line-height:1.7;
+  color:var(--ivory-dim);
+  margin:14px 0 0 0;
+  padding-top:14px;
+  border-top:1px solid var(--border-soft);
+}
+.commission-details dt{
+  display:inline;
+  color:var(--ivory);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px; text-transform:uppercase; letter-spacing:0.04em;
+}
+.commission-details dd{
+  display:inline;
+  margin:0 16px 0 6px;
+}
+.commission-desc{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid var(--border-soft);
+}
+
+.loading{ color:var(--ivory-dim); font-size:14px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="nav-mark" href="artes-studio.html">ARTES STUDIO <span>/ admin</span></a>
+</header>
+
+<main>
+
+  <div id="auth-view">
+    <p class="eyebrow">Admin</p>
+    <h1>Log in.</h1>
+    <p class="intro">This is a private dashboard — log in with your admin account to see every incoming brief.</p>
+
+    <form id="login-form">
+      <div class="field">
+        <label for="login-email">Email</label>
+        <input type="email" id="login-email" required />
+      </div>
+      <div class="field">
+        <label for="login-password">Password</label>
+        <div class="password-field">
+          <input type="password" id="login-password" required />
+          <button type="button" class="password-toggle" data-target="login-password">Show</button>
+        </div>
+        <a class="forgot-link" href="portal.html">Forgot password? Reset it in the client portal.</a>
+      </div>
+      <button type="submit" class="btn">Log in</button>
+      <p class="auth-error" id="login-error"></p>
+    </form>
+  </div>
+
+  <div id="dashboard-view">
+    <div class="dash-header">
+      <div>
+        <p class="eyebrow">Admin</p>
+        <h1>Incoming briefs.</h1>
+      </div>
+      <button class="logout-btn" id="logout-btn">Log out</button>
+    </div>
+
+    <div class="filter-row">
+      <label for="status-filter">Filter</label>
+      <select class="status-filter" id="status-filter">
+        <option value="all">All statuses</option>
+        <option value="received">Received</option>
+        <option value="in_progress">In progress</option>
+        <option value="awaiting_approval">Awaiting approval</option>
+        <option value="complete">Complete</option>
+        <option value="on_hold">On hold</option>
+      </select>
+    </div>
+
+    <div id="commissions-container">
+      <p class="loading">Loading…</p>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ============================================================
+  // PASTE YOUR SUPABASE PROJECT VALUES HERE (same as portal.html)
+  // ============================================================
+  var SUPABASE_URL = "https://muuvzzwnislxqxoxxxvj.supabase.co";
+  var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im11dXZ6enduaXNseHF4b3h4eHZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcwMDA3MjEsImV4cCI6MjEwMjU3NjcyMX0.ihQlHYMsZ7llh68szmiNqUZdYwuN3N-gWAdpA-NF_xQ";
+  // The email that schema.sql grants admin access to.
+  var ADMIN_EMAIL = "artesvision.nation@gmail.com";
+  // ============================================================
+
+  var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var authView = document.getElementById("auth-view");
+  var dashboardView = document.getElementById("dashboard-view");
+  var loginForm = document.getElementById("login-form");
+
+  var STATUS_LABELS = {
+    received: "Received",
+    in_progress: "In progress",
+    awaiting_approval: "Awaiting approval",
+    complete: "Complete",
+    on_hold: "On hold"
+  };
+  var ALL_STATUSES = ["received", "in_progress", "awaiting_approval", "complete", "on_hold"];
+
+  var allRows = [];
+
+  function showError(el, message) {
+    el.textContent = message;
+    el.classList.add("is-visible");
+  }
+  function hideError(el) {
+    el.classList.remove("is-visible");
+  }
+
+  Array.prototype.slice.call(document.querySelectorAll(".password-toggle")).forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = document.getElementById(btn.getAttribute("data-target"));
+      if (target.type === "password") {
+        target.type = "text";
+        btn.textContent = "Hide";
+      } else {
+        target.type = "password";
+        btn.textContent = "Show";
+      }
+    });
+  });
+
+  loginForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var errEl = document.getElementById("login-error");
+    hideError(errEl);
+    var email = document.getElementById("login-email").value.trim();
+    var password = document.getElementById("login-password").value;
+
+    sb.auth.signInWithPassword({ email: email, password: password }).then(function (res) {
+      if (res.error) {
+        showError(errEl, res.error.message);
+      }
+    });
+  });
+
+  document.getElementById("logout-btn").addEventListener("click", function () {
+    sb.auth.signOut();
+  });
+
+  function formatDate(iso) {
+    var d = new Date(iso);
+    return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  function escapeHtml(str) {
+    var div = document.createElement("div");
+    div.textContent = str || "";
+    return div.innerHTML;
+  }
+
+  function statusOptionsHtml(current) {
+    return ALL_STATUSES.map(function (s) {
+      return '<option value="' + s + '"' + (s === current ? " selected" : "") + '>' + STATUS_LABELS[s] + '</option>';
+    }).join("");
+  }
+
+  function renderCommissions() {
+    var filter = document.getElementById("status-filter").value;
+    var rows = filter === "all" ? allRows : allRows.filter(function (r) { return r.status === filter; });
+
+    var container = document.getElementById("commissions-container");
+    if (!rows || rows.length === 0) {
+      container.innerHTML = '<p class="empty-state">No briefs here yet.</p>';
+      return;
+    }
+
+    var html = '<div class="commission-list">';
+    rows.forEach(function (row) {
+      var title = row.piece_type || "Custom piece";
+
+      html += '<div class="commission-card">' +
+        '<div class="commission-top">' +
+          '<div>' +
+            '<p class="commission-name">' + escapeHtml(title) + '</p>' +
+            '<p class="commission-client">' + escapeHtml(row.client_name) + (row.studio_name ? " · " + escapeHtml(row.studio_name) : "") + '</p>' +
+            '<p class="commission-meta">Submitted ' + formatDate(row.created_at) + '</p>' +
+          '</div>' +
+          '<select class="status-select status-' + row.status + '" data-id="' + row.id + '">' +
+            statusOptionsHtml(row.status) +
+          '</select>' +
+        '</div>' +
+        '<dl class="commission-details">' +
+          '<dt>Email</dt><dd>' + escapeHtml(row.client_email) + '</dd>' +
+          '<dt>Phone</dt><dd>' + escapeHtml(row.client_phone) + '</dd>' +
+          (row.metal ? '<dt>Metal</dt><dd>' + escapeHtml(row.metal) + '</dd>' : '') +
+          (row.ring_size ? '<dt>Size</dt><dd>' + escapeHtml(row.ring_size) + '</dd>' : '') +
+          (row.center_stone ? '<dt>Center stone</dt><dd>' + escapeHtml(row.center_stone) + '</dd>' : '') +
+          (row.deadline ? '<dt>Needed by</dt><dd>' + escapeHtml(row.deadline) + '</dd>' : '') +
+          '<p class="commission-desc">' + escapeHtml(row.description) + '</p>' +
+        '</dl>' +
+      '</div>';
+    });
+    html += '</div>';
+    container.innerHTML = html;
+
+    Array.prototype.slice.call(container.querySelectorAll(".status-select")).forEach(function (sel) {
+      sel.addEventListener("change", function () {
+        var id = sel.getAttribute("data-id");
+        var newStatus = sel.value;
+        sel.className = "status-select status-" + newStatus;
+        sb.from("commissions").update({ status: newStatus }).eq("id", id).then(function (res) {
+          if (res.error) {
+            alert("Couldn't update status: " + res.error.message);
+          } else {
+            var row = allRows.find(function (r) { return r.id === id; });
+            if (row) row.status = newStatus;
+          }
+        });
+      });
+    });
+  }
+
+  document.getElementById("status-filter").addEventListener("change", renderCommissions);
+
+  function loadCommissions() {
+    sb.from("commissions")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .then(function (res) {
+        if (res.error) {
+          document.getElementById("commissions-container").innerHTML =
+            '<p class="not-authorized">Couldn\'t load commissions — make sure you\'re logged in with the admin account.</p>';
+          return;
+        }
+        allRows = res.data;
+        renderCommissions();
+      });
+  }
+
+  function showAuth() {
+    authView.style.display = "block";
+    dashboardView.style.display = "none";
+  }
+  function showDashboard() {
+    authView.style.display = "none";
+    dashboardView.style.display = "block";
+    loadCommissions();
+  }
+
+  sb.auth.getSession().then(function (res) {
+    if (res.data.session) {
+      showDashboard();
+    } else {
+      showAuth();
+    }
+  });
+
+  sb.auth.onAuthStateChange(function (event, session) {
+    if (session) {
+      showDashboard();
+    } else {
+      showAuth();
+    }
+  });
+})();
+</script>
+</body>
+</html>
