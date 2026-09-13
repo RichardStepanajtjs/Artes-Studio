@@ -1,0 +1,383 @@
+@if (currentView === 'home') {
+  <div id="page-home">
+    <div class="fx-canvas" #fxCanvas aria-hidden="true"></div>
+    <div class="fx-grid" id="fx-grid" aria-hidden="true"></div>
+    <div class="fx-warm" id="fx-warm" aria-hidden="true"></div>
+    <div class="fx-canvas-lens" #fxCanvasLens aria-hidden="true"></div>
+    <div class="ring-lens-frame" #ringLensFrame aria-hidden="true"></div>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">{{ t()['hero.eyebrow'] }}</p>
+        <h1>
+            {{ t()['hero.title1'] }}<br />
+            {{ t()['hero.title2'] }}<br />
+            {{ t()['hero.title3'] }}
+        </h1>
+        <p class="hero-sub">{{ t()['hero.sub'] }}</p>
+        <div class="hero-actions">
+          <button class="btn" (click)="switchView('brief')">{{ t()['hero.startBrief'] }}</button>
+          <button class="btn-ghost" (click)="scrollToSteps()">{{ t()['hero.seeHow'] }}</button>
+        </div>
+      </section>
+
+      <div class="steps" #stepsContainer>
+        <section class="step">
+          <span class="step-ghost">01</span>
+          <div class="step-card">
+            <p class="eyebrow">{{ t()['step1.eyebrow'] }}</p>
+            <h2>{{ t()['step1.title'] }}</h2>
+            <p class="step-body">{{ t()['step1.body'] }}</p>
+          </div>
+        </section>
+
+        <section class="step">
+          <span class="step-ghost">02</span>
+          <div class="step-card">
+            <p class="eyebrow">{{ t()['step2.eyebrow'] }}</p>
+            <h2>{{ t()['step2.title'] }}</h2>
+            <p class="step-body">{{ t()['step2.body'] }}</p>
+          </div>
+        </section>
+
+        <section class="step">
+          <span class="step-ghost">03</span>
+          <div class="step-card">
+            <p class="eyebrow">{{ t()['step3.eyebrow'] }}</p>
+            <h2>{{ t()['step3.title'] }}</h2>
+            <p class="step-body">{{ t()['step3.body'] }}</p>
+          </div>
+        </section>
+
+        <section class="step">
+          <span class="step-ghost">04</span>
+          <div class="step-card">
+            <p class="eyebrow">{{ t()['step4.eyebrow'] }}</p>
+            <h2>{{ t()['step4.title'] }}</h2>
+            <p class="step-body">{{ t()['step4.body'] }}</p>
+          </div>
+        </section>
+
+        <section class="step">
+          <span class="step-ghost">05</span>
+          <div class="step-card">
+            <p class="eyebrow">{{ t()['step5.eyebrow'] }}</p>
+            <h2>{{ t()['step5.title'] }}</h2>
+            <p class="step-body">{{ t()['step5.body'] }}</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="portfolio">
+        <div class="portfolio-head">
+          <div class="portfolio-head-text">
+            <p class="eyebrow">{{ t()['portfolio.eyebrow'] }}</p>
+            <h2>{{ t()['portfolio.title'] }}</h2>
+            <p>{{ t()['portfolio.desc'] }}</p>
+          </div>
+        </div>
+        <span class="portfolio-scroll-hint">{{ t()['portfolio.scrollHint'] }}</span>
+
+        <div class="portfolio-grid-outer">
+          <div class="portfolio-grid">
+            <a class="port-card" href="portfolio/01-render.jpg">
+              <div class="port-media">
+                <div class="port-placeholder">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg>
+                  <span>portfolio/01-render.jpg</span>
+                </div>
+                <img class="port-img port-img-cad" src="portfolio/01-cad.jpg" alt="" onerror="this.style.display='none'" />
+                <img class="port-img port-img-render" src="portfolio/01-render.jpg" alt="Cathedral Solitaire" onerror="this.style.display='none'" />
+              </div>
+              <div class="port-info">
+                <p class="port-name">Cathedral Solitaire</p>
+                <p class="port-meta">{{ t()['port1.meta'] }}</p>
+              </div>
+            </a>
+
+            <a class="port-card" href="portfolio/02-render.jpg">
+              <div class="port-media">
+                <div class="port-placeholder">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg>
+                  <span>portfolio/02-render.jpg</span>
+                </div>
+                <img class="port-img port-img-cad" src="portfolio/02-cad.jpg" alt="" onerror="this.style.display='none'" />
+                <img class="port-img port-img-render" src="portfolio/02-render.jpg" alt="Pavé Halo Ring" onerror="this.style.display='none'" />
+              </div>
+              <div class="port-info">
+                <p class="port-name">Pavé Halo Ring</p>
+                <p class="port-meta">{{ t()['port2.meta'] }}</p>
+              </div>
+            </a>
+
+            <a class="port-card" href="portfolio/03-render.jpg">
+              <div class="port-media">
+                <div class="port-placeholder">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg>
+                  <span>portfolio/03-render.jpg</span>
+                </div>
+                <img class="port-img port-img-cad" src="portfolio/03-cad.jpg" alt="" onerror="this.style.display='none'" />
+                <img class="port-img port-img-render" src="portfolio/03-render.jpg" alt="Three Stone Ring" onerror="this.style.display='none'" />
+              </div>
+              <div class="port-info">
+                <p class="port-name">Three Stone Ring</p>
+                <p class="port-meta">{{ t()['port3.meta'] }}</p>
+              </div>
+            </a>
+
+            <a class="port-card" href="portfolio/04-render.jpg">
+              <div class="port-media">
+                <div class="port-placeholder">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg>
+                  <span>portfolio/04-render.jpg</span>
+                </div>
+                <img class="port-img port-img-cad" src="portfolio/04-cad.jpg" alt="" onerror="this.style.display='none'" />
+                <img class="port-img port-img-render" src="portfolio/04-render.jpg" alt="Vintage Filigree Band" onerror="this.style.display='none'" />
+              </div>
+              <div class="port-info">
+                <p class="port-name">Vintage Filigree Band</p>
+                <p class="port-meta">{{ t()['port4.meta'] }}</p>
+              </div>
+            </a>
+
+            <a class="port-card" href="portfolio/05-render.jpg">
+              <div class="port-media">
+                <div class="port-placeholder">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg>
+                  <span>portfolio/05-render.jpg</span>
+                </div>
+                <img class="port-img port-img-cad" src="portfolio/05-cad.jpg" alt="" onerror="this.style.display='none'" />
+                <img class="port-img port-img-render" src="portfolio/05-render.jpg" alt="Bezel Solitaire" onerror="this.style.display='none'" />
+              </div>
+              <div class="port-info">
+                <p class="port-name">Bezel Solitaire</p>
+                <p class="port-meta">{{ t()['port5.meta'] }}</p>
+              </div>
+            </a>
+
+            <a class="port-card" href="portfolio/06-render.jpg">
+              <div class="port-media">
+                <div class="port-placeholder">
+                  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg>
+                  <span>portfolio/06-render.jpg</span>
+                </div>
+                <img class="port-img port-img-cad" src="portfolio/06-cad.jpg" alt="" onerror="this.style.display='none'" />
+                <img class="port-img port-img-render" src="portfolio/06-render.jpg" alt="Statement Cocktail Ring" onerror="this.style.display='none'" />
+              </div>
+              <div class="port-info">
+                <p class="port-name">Statement Cocktail Ring</p>
+                <p class="port-meta">{{ t()['port6.meta'] }}</p>
+              </div>
+            </a>
+          </div>
+        </div>
+
+      </section>
+
+      <section class="compare">
+        <div class="compare-head">
+          <p class="eyebrow">{{ t()['compare.eyebrow'] }}</p>
+          <h2>{{ t()['compare.title'] }}</h2>
+          <p>{{ t()['compare.desc'] }}</p>
+        </div>
+
+        <div class="compare-wrap" 
+             (pointerdown)="startCompareDrag($event)" 
+             (pointermove)="moveCompareDrag($event)"
+             (pointerup)="endCompareDrag()" 
+             (pointercancel)="endCompareDrag()">
+          <div class="compare-base">
+            <div class="port-placeholder">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg>
+              <span>portfolio/compare-render.jpg</span>
+            </div>
+            <img src="portfolio/compare-render.jpg" alt="CAD render" onerror="this.style.display='none'" />
+          </div>
+          <div class="compare-overlay" [style.width.%]="comparePercent">
+            <div class="compare-overlay-inner">
+              <div class="port-placeholder">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="14" r="7"/><path d="M9 7l3-4 3 4"/></svg>
+                <span>portfolio/compare-real.jpg</span>
+              </div>
+              <img src="portfolio/compare-real.jpg" alt="Finished piece" onerror="this.style.display='none'" />
+            </div>
+          </div>
+          <div class="compare-handle" [style.left.%]="comparePercent">
+            <span class="compare-handle-grip">↔</span>
+          </div>
+          <span class="compare-tag compare-tag-left">{{ t()['compare.tagLeft'] }}</span>
+          <span class="compare-tag compare-tag-right">{{ t()['compare.tagRight'] }}</span>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="text-panel">
+          <p class="eyebrow">{{ t()['cta.eyebrow'] }}</p>
+          <h2>{{ t()['cta.title'] }}</h2>
+          <p class="cta-sub">{{ t()['cta.desc'] }}</p>
+        </div>
+        <button class="btn" (click)="switchView('brief')">{{ t()['cta.startBrief'] }}</button>
+        <p class="cta-sub" style="margin-top:18px; font-size:13px;">{{ t()['cta.orEmail'] }}
+          <a href="mailto:you@yourstudio.com" style="color:var(--gold-ink);">{{ t()['cta.emailAddress'] }}</a>
+        </p>
+        <ul class="deliverables">
+          <li>{{ t()['cta.deliv1'] }}</li>
+          <li>{{ t()['cta.deliv2'] }}</li>
+          <li>{{ t()['cta.deliv3'] }}</li>
+          <li>{{ t()['cta.deliv4'] }}</li>
+        </ul>
+      </section>
+
+      <footer class="foot">
+        <span>ARTES STUDIO</span>
+        <span>{{ t()['footer.tagline'] }}</span>
+      </footer>
+    </main>
+
+    <nav class="gauge">
+      <button class="gauge-tick gauge-home" (click)="switchView('home')">
+        <svg width="17" height="17" viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.2 21.5 11h-2.7v9.3h-5.3v-6.8h-2.9v6.8H5.2V11H2.5L12 3.2z"/></svg>
+      </button>
+      <button class="gauge-tick" (click)="jumpToStep(0)"></button>
+      <button class="gauge-tick" (click)="jumpToStep(1)"></button>
+      <button class="gauge-tick" (click)="jumpToStep(2)"></button>
+      <button class="gauge-tick" (click)="jumpToStep(3)"></button>
+      <button class="gauge-tick" (click)="jumpToStep(4)"></button>
+    </nav>
+  </div>
+}
+
+@if (currentView === 'brief') {
+  <div id="page-brief">
+    <main class="brief-main">
+      <p class="eyebrow">{{ t()['brief.eyebrow'] }}</p>
+      <h1>{{ t()['brief.title'] }}</h1>
+      <p class="intro">{{ t()['brief.intro'] }}</p>
+
+      @if (!isAuthenticated) {
+        <div class="brief-intro" style="margin-top: 24px;">
+          <p class="intro">{{ t()['auth.gateMessage'] }}
+            <a routerLink="/portal" style="color:var(--gold-ink);">{{ t()['auth.gateLink'] }}</a>.
+          </p>
+        </div>
+      }
+
+      @if (isAuthenticated) {
+        <form [formGroup]="briefForm" (ngSubmit)="onSubmitBrief()">
+          <fieldset>
+            <p class="section-title">{{ t()['section.contact'] }}</p>
+            <div class="field-row">
+              <div class="field">
+                <label>Your name</label>
+                <input type="text" formControlName="name" required />
+              </div>
+              <div class="field">
+                <label>Studio / company <span class="optional">(optional)</span></label>
+                <input type="text" formControlName="studio" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Email</label>
+                <input type="email" formControlName="email" required />
+              </div>
+              <div class="field">
+                <label>Phone</label>
+                <input type="tel" formControlName="phone" required />
+              </div>
+            </div>
+            <div class="field">
+              <label>VAT number <span class="optional">(optional)</span></label>
+              <input type="text" formControlName="vat" />
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <p class="section-title">The piece</p>
+            <div class="field-row">
+              <div class="field">
+                <label>Piece type</label>
+                <select formControlName="pieceType">
+                  <option>Engagement ring</option>
+                  <option>Wedding band</option>
+                  <option>Pendant</option>
+                  <option>Earrings</option>
+                  <option>Bracelet</option>
+                  <option>Custom / other</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Metal</label>
+                <select formControlName="metal">
+                  <option>Yellow gold</option>
+                  <option>White gold</option>
+                  <option>Rose gold</option>
+                  <option>Platinum</option>
+                  <option>Silver</option>
+                  <option>Not sure yet</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label>Ring size / dimensions <span class="optional">(optional)</span></label>
+                <input type="text" formControlName="size" />
+              </div>
+              <div class="field">
+                <label>Center stone <span class="optional">(optional)</span></label>
+                <input type="text" formControlName="centerStone" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Accent stones / pavé <span class="optional">(optional)</span></label>
+              <input type="text" formControlName="accentStones" />
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <p class="section-title">The brief</p>
+            <div class="field">
+              <label>Describe the piece</label>
+              <textarea formControlName="description" required></textarea>
+            </div>
+            <div class="field">
+              <label>Reference files <span class="optional">(optional)</span></label>
+              <input type="file" multiple (change)="onFileChange($event)" />
+              <div class="file-list">
+                @for (file of uploadedFiles; track file.name; let i = $index) {
+                  <div class="file-row">
+                    <span class="file-row-name">{{ file.name }} · {{ formatSize(file.size) }}</span>
+                    <button type="button" class="file-row-remove" (click)="removeFile(i)">✕</button>
+                  </div>
+                }
+              </div>
+            </div>
+            <div class="field">
+              <label>Additional notes <span class="optional">(optional)</span></label>
+              <textarea formControlName="notes"></textarea>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <p class="section-title">Timeline</p>
+            <div class="field">
+              <label>Needed by <span class="optional">(optional)</span></label>
+              <input type="date" formControlName="deadline" />
+            </div>
+          </fieldset>
+
+          <div class="submit-row">
+            <button type="submit" class="btn" [disabled]="briefForm.invalid">{{ t()['submit.button'] }}</button>
+          </div>
+          @if (submitStatus) {
+            <p class="status is-visible">{{ submitStatus }}</p>
+          }
+        </form>
+      }
+      
+      <p class="direct-email">{{ t()['direct.email'] }}
+        <a href="mailto:you@yourstudio.com">{{ t()['cta.emailAddress'] }}</a>.
+      </p>
+    </main>
+  </div>
+}

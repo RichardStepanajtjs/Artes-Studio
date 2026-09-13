@@ -1,0 +1,11 @@
+app-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  transition: transform 0.3s ease-in-out;
+  display: block; 
+}
+
+app-nav.nav-hidden {
+  transform: translateY(-100%);
+}

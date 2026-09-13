@@ -1,0 +1,88 @@
+<main>
+  <p class="eyebrow">{{ t()['pr.eyebrow'] }}</p>
+  <h1>{{ t()['pr.title'] }}</h1>
+  <p class="intro">
+    {{ t()['pr.intro'] }}
+  </p>
+
+  <div class="pricing">
+    <p class="pricing-title">{{ t()['pr.boxTitle'] }}</p>
+
+    <p class="price-category">{{ t()['pr.catRings'] }}</p>
+    <div class="price-row">
+      <span class="price-name">{{ t()['pr.ring1'] }}</span>
+      <span class="price-value">€25</span>
+    </div>
+    <div class="price-row">
+      <span class="price-name">{{ t()['pr.ring2'] }}</span>
+      <span class="price-value">€50</span>
+    </div>
+    <div class="price-row">
+      <span class="price-name"><span>{{ t()['pr.ring3'] }}</span>
+        <span class="price-detail">{{ t()['pr.dComplex'] }}</span>
+      </span>
+      <span class="price-value">From €75</span>
+    </div>
+    <div class="price-row">
+      <span class="price-name">{{ t()['pr.ring5'] }}</span>
+      <span class="price-value">€70</span>
+    </div>
+    <div class="price-row">
+      <span class="price-name">{{ t()['pr.ring6'] }}</span>
+      <span class="price-value">€90</span>
+    </div>
+    <div class="price-row">
+      <span class="price-name">{{ t()['pr.ring7'] }}</span>
+      <span class="price-value">€100</span>
+    </div>
+    <div class="price-row">
+      <span class="price-name">{{ t()['pr.ring8'] }}</span>
+      <span class="price-value">€100</span>
+    </div>
+
+    <p class="price-category">{{ t()['pr.catLoose'] }}</p>
+    <div class="price-row">
+      <span class="price-name">{{ t()['pr.ring4'] }}</span>
+      <span class="price-value">€45</span>
+    </div>
+
+    <p class="price-category">{{ t()['pr.catBrac'] }}</p>
+    <div class="price-row">
+      <span class="price-name"><span>{{ t()['pr.brac1'] }}</span>
+        <span class="price-detail">{{ t()['pr.dClasp'] }}</span>
+      </span>
+      <span class="price-value">From €70</span>
+    </div>
+    <div class="price-row">
+      <span class="price-name"><span>{{ t()['pr.brac2'] }}</span>
+        <span class="price-detail">{{ t()['pr.dClasp'] }}</span>
+      </span>
+      <span class="price-value">From €130</span>
+    </div>
+
+    <p class="price-category">{{ t()['pr.catEar'] }}</p>
+    <div class="price-row">
+      <span class="price-name">{{ t()['pr.ear1'] }}</span>
+      <span class="price-value">€45</span>
+    </div>
+    <div class="price-row">
+      <span class="price-name"><span>{{ t()['pr.ear2'] }}</span>
+        <span class="price-detail">{{ t()['pr.dComplex'] }}</span>
+      </span>
+      <span class="price-value">From €85</span>
+    </div>
+
+    <p class="price-category">{{ t()['pr.catPend'] }}</p>
+    <div class="price-row">
+      <span class="price-name"><span>{{ t()['pr.pend1'] }}</span>
+        <span class="price-detail">{{ t()['pr.dComplex'] }}</span>
+      </span>
+      <span class="price-value">From €35</span>
+    </div>
+  </div>
+
+  <div class="cta-row">
+    <a class="btn" routerLink="/" fragment="brief">{{ t()['pr.startBrief'] }}</a>
+    <span class="cta-note">{{ t()['pr.ctaNote'] }}</span>
+  </div>
+</main>
