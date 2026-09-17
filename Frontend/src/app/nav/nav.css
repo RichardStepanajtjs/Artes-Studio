@@ -177,3 +177,17 @@ header.nav.nav-hidden {
   gap: 16px;
   justify-self: end;
 }
+
+.nav-text-link {
+  color: var(--ivory);
+  text-decoration: none;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 0.05em;
+  transition: color 0.2s ease;
+  padding: 4px 6px
+}
+
+.nav-text-link:hover {
+  color: var(--gold-light);
+}

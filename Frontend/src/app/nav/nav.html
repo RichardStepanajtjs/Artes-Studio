@@ -25,12 +25,12 @@
       </button>
     </span>
 
-    <a *ngIf="backLink" class="nav-back" routerLink="/">{{ backText }}</a>
     <button *ngIf="navLinkText" class="nav-link" (click)="onNavLinkClick()">{{ navLinkText }}</button>
   </div>
 
   <div class="nav-actions">
-    <a *ngIf="showStartBrief" class="btn-nav" routerLink="/" fragment="brief">{{ t()['nav.startBrief'] }}</a>
+    <a class="nav-text-link" routerLink="/pricing">{{ t()['nav.pricing'] }}</a>
+    <a *ngIf="showStartCommission" class="btn-nav" routerLink="/" fragment="commission">{{ t()['nav.startCommission'] }}</a>
     <button *ngIf="showLogout" class="logout-btn" (click)="onLogout()">Log out</button>
   </div>
 </header>

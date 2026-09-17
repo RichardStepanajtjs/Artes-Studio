@@ -470,13 +470,13 @@ main { position: relative; z-index: 10; }
   .step-card { max-width: 88vw; }
 }
 
-.brief-main {
+.commission-main {
   position: relative; z-index: 10;
   max-width: 680px;
   margin: 0 auto;
   padding: 100px 5vw 100px 5vw;
 }
-.brief-main h1 {
+.commission-main h1 {
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 600;
   font-size: clamp(28px, 4.2vw, 42px);
@@ -484,7 +484,7 @@ main { position: relative; z-index: 10; }
   margin: 0 0 16px 0;
   letter-spacing: -0.01em;
 }
-.brief-intro {
+.commission-intro {
   margin: 0 0 48px 0;
 }
 .intro {

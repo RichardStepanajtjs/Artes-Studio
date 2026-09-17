@@ -34,7 +34,7 @@ export class PricingComponent {
     en: {
       "pr.eyebrow": "Pricing",
       "pr.title": "CAD pricing.",
-      "pr.intro": "A straightforward rate for each type of piece. If your design mixes categories or needs something not listed here, send a brief and I'll quote it directly.",
+      "pr.intro": "A straightforward rate for each type of piece. If your design mixes categories or needs something not listed here, send a design and I'll quote it directly.",
       "pr.boxTitle": "CAD Pricing",
       "pr.catRings": "Rings",
       "pr.catLoose": "Loose Setting",
@@ -56,13 +56,13 @@ export class PricingComponent {
       "pr.pend1": "Pendant",
       "pr.dComplex": "Depending on complexity",
       "pr.dClasp": "Depending on link/clasp complexity",
-      "pr.startBrief": "Start a brief",
+      "pr.startCommission": "Start a design",
       "pr.ctaNote": "Ready to move forward? Send in the details."
     },
     nl: {
       "pr.eyebrow": "Tarieven",
       "pr.title": "CAD-tarieven.",
-      "pr.intro": "Een duidelijk tarief per type stuk. Als je ontwerp categorieën combineert of iets nodig heeft dat hier niet staat, stuur een briefing en ik geef je een offerte op maat.",
+      "pr.intro": "Een duidelijk tarief per type stuk. Als je ontwerp categorieën combineert of iets nodig heeft dat hier niet staat, stuur een ontwerp en ik geef je een offerte op maat.",
       "pr.boxTitle": "CAD-tarieven",
       "pr.catRings": "Ringen",
       "pr.catLoose": "Losse Zetting",
@@ -84,7 +84,7 @@ export class PricingComponent {
       "pr.pend1": "Hanger",
       "pr.dComplex": "Afhankelijk van de complexiteit",
       "pr.dClasp": "Afhankelijk van schakel-/sluitingcomplexiteit",
-      "pr.startBrief": "Start een briefing",
+      "pr.startCommission": "Start een ontwerp",
       "pr.ctaNote": "Klaar om verder te gaan? Stuur de details door."
     }
   } as const;

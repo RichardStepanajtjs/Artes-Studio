@@ -15,21 +15,21 @@ export class NavComponent {
   @Input() mark: string = 'ARTES STUDIO';
   @Input() markSpan: string = '';
   @Input() showLangToggle: boolean = true;
-  @Input() backLink: string = '';
-  @Input() backText: string = '← Back to site';
   @Input() showLogout: boolean = false;
   @Input() navLinkText: string = '';
-  @Input() showStartBrief: boolean = true;
+  @Input() showStartCommission: boolean = true;
 
   @Output() logout = new EventEmitter<void>();
   @Output() navLinkClick = new EventEmitter<void>();
 
   private readonly PT = {
     en: {
-      "nav.startBrief": "Start brief"
+      "nav.startCommission": "Start design",
+      "nav.pricing": "Pricing"
     },
     nl: {
-      "nav.startBrief": "Start briefing"
+      "nav.startCommission": "Start ontwerp",
+      "nav.pricing": "Tarieven"
     }
   } as const;
 

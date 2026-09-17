@@ -1,7 +1,6 @@
 <app-nav 
   routerLink="/"
-  [backText]="t()['nav.back']" 
-  [showLogout]="isAuthenticated" 
+  [showLogout]="isAuthenticated()" 
   (logout)="logout()">
 </app-nav>
 
