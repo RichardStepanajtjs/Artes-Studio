@@ -2,9 +2,10 @@ import { Component, inject, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { ThemeService } from '../../services/theme.service';
-import { LanguageService } from '../../services/language.service';
-import { AuthService } from '../../services/auth.service';
+import { ThemeService } from '../services/theme.service';
+import { LanguageService } from '../services/language.service';
+import { LoginService } from '../services/login.service';
+import { UserService } from '../services/user.service';
 
 @Component({
   selector: 'app-login',
@@ -16,7 +17,8 @@ import { AuthService } from '../../services/auth.service';
 export class LoginComponent {
   private themeService = inject(ThemeService);
   private langService = inject(LanguageService);
-  private authService = inject(AuthService);
+  private loginService = inject(LoginService);
+  private userService = inject(UserService);
   private router = inject(Router);
 
   // View State
@@ -94,7 +96,6 @@ export class LoginComponent {
     });
   }
 
-  // --- Auth Flow ---
   switchTab(tab: 'login' | 'signup'): void {
     this.activeTab = tab;
     this.clearMessages();
@@ -112,9 +113,16 @@ export class LoginComponent {
   onLogin(): void {
     this.clearMessages();
     if (this.loginForm.valid) {
-      // Mock Login
-      this.authService.login();
-      this.router.navigate(['/portal']);
+      const email = this.loginForm.value.email!;
+      const password = this.loginForm.value.password!;
+
+      this.loginService.login(email, password).subscribe({
+        next: () => {
+        },
+        error: () => {
+          this.authError = 'Login failed. Please verify your email and password.';
+        }
+      });
     } else {
       this.authError = 'Please enter a valid email and password.';
     }
@@ -123,10 +131,19 @@ export class LoginComponent {
   onSignup(): void {
     this.clearMessages();
     if (this.signupForm.valid) {
-      // Mock Signup
-      this.authSuccess = 'Account created. You can now log in.';
-      this.signupForm.reset();
-      this.switchTab('login');
+      const email = this.signupForm.value.email!;
+      const password = this.signupForm.value.password!;
+
+      this.userService.addUser({ email, password, role: 'user' } as any).subscribe({
+        next: () => {
+          this.authSuccess = 'Account created. You can now log in.';
+          this.signupForm.reset();
+          this.switchTab('login');
+        },
+        error: (err) => {
+          this.authError = 'Registration failed. This email might already be in use.';
+        }
+      });
     } else {
       this.authError = 'Please provide a valid email and a password of at least 6 characters.';
     }
@@ -139,7 +156,7 @@ export class LoginComponent {
       this.authError = 'Enter your email above first, then tap "Forgot password?" again.';
       return;
     }
-    // Mock Recovery Trigger
+    // Still mocked for now until you have a password reset endpoint
     this.authSuccess = this.t()['portal.checkEmail'];
   }
 
@@ -149,8 +166,7 @@ export class LoginComponent {
       this.authSuccess = 'Password updated. Taking you to your dashboard…';
       setTimeout(() => {
         this.isRecoveryMode = false;
-        this.authService.login();
-        this.router.navigate(['/portal']);
+        this.router.navigate(['/home']); 
       }, 1500);
     } else {
       this.authError = 'Password must be at least 6 characters.';
