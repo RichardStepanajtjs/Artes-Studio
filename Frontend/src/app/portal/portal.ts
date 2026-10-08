@@ -1,9 +1,9 @@
-import { Component, OnInit, inject, computed, effect } from '@angular/core';
+import { Component, OnInit, inject, computed, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { NavComponent } from '../nav/nav';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
-import { Commission } from '../models/commission.model';
+import { CommissionService } from '../services/commission.service';
+import { Commission, COMMISSION_STATUS_LABELS } from '../models/commission.model';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -16,28 +16,35 @@ import { RouterLink } from '@angular/router';
 export class PortalComponent implements OnInit {
   private themeService = inject(ThemeService);
   private langService = inject(LanguageService);
+  private commissionService = inject(CommissionService);
 
   // Data State
-  commissions: Commission[] = [];
+  commissions = signal<Commission[]>([]);
+  loading = signal(true);
+  loadFailed = signal(false);
 
-  readonly STATUS_LABELS: Record<string, string> = {
-    received: "Received",
-    in_progress: "In progress",
-    awaiting_approval: "Awaiting approval",
-    complete: "Complete",
-    on_hold: "On hold"
-  };
+  statusLabels = computed(() => COMMISSION_STATUS_LABELS[this.langService.lang()]);
 
   private readonly PT = {
     en: {
       "portal.eyebrow": "Client Portal",
       "portal.dashTitle": "Your commissions.",
-      "portal.emptyState": "Nothing here yet. Once you send in a design, it'll show up here with its status."
+      "portal.emptyState": "Nothing here yet. Once you send in a design, it'll show up here with its status.",
+      "portal.loading": "Loading your commissions…",
+      "portal.loadFailed": "Your commissions could not be loaded. Please try again later.",
+      "portal.customPiece": "Custom piece",
+      "portal.submitted": "Submitted",
+      "portal.newDesign": "Start a new design"
     },
     nl: {
       "portal.eyebrow": "Klantenportaal",
       "portal.dashTitle": "Jouw ontwerpen.",
-      "portal.emptyState": "Nog niets hier. Zodra je een ontwerp instuurt, verschijnt deze hier met de status."
+      "portal.emptyState": "Nog niets hier. Zodra je een ontwerp instuurt, verschijnt deze hier met de status.",
+      "portal.loading": "Je ontwerpen worden geladen…",
+      "portal.loadFailed": "Je ontwerpen konden niet geladen worden. Probeer het later opnieuw.",
+      "portal.customPiece": "Ontwerp op maat",
+      "portal.submitted": "Ingestuurd",
+      "portal.newDesign": "Start een nieuw ontwerp"
     }
   } as const;
 
@@ -48,7 +55,7 @@ export class PortalComponent implements OnInit {
       const theme = this.themeService.theme();
       const lang = this.langService.lang();
       const qs = `?theme=${theme}&lang=${lang}`;
-      
+
       try {
         history.replaceState(null, '', window.location.pathname + qs + window.location.hash);
       } catch (e) {}
@@ -58,27 +65,21 @@ export class PortalComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.loadCommissions();
-  }
-
-  // --- Data Flow ---
-  private loadCommissions(): void {
-    this.commissions = [
-      {
-        id: '1',
-        client_name: 'Current User',
-        client_email: 'user@example.com',
-        client_phone: '555-0000',
-        piece_type: 'Custom Signet Ring',
-        metal: '14k Yellow Gold',
-        description: 'Engraved with family crest.',
-        status: 'in_progress',
-        created_at: new Date().toISOString()
+    this.commissionService.getCommissions().subscribe({
+      next: commissions => {
+        this.commissions.set(commissions);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loadFailed.set(true);
+        this.loading.set(false);
       }
-    ];
+    });
   }
 
   formatDate(iso: string): string {
-    return new Date(iso).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    return new Date(iso).toLocaleDateString(this.langService.lang(), {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
   }
 }

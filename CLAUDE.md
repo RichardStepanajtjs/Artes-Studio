@@ -83,7 +83,9 @@ Stand bij het aanmaken van dit bestand; controleer in de code voor je erop bouwt
   `@UseGuards(JwtAuthGuard, RolesGuard)` + `@Roles('admin')` en `@CurrentUser()` uit `src/auth/`.
   Admin-account via `ADMIN_EMAIL`/`ADMIN_PASSWORD` in `.env`. Frontend: alleen `LoginService`,
   token via `authInterceptor`.
-- Backend: `CommissionsController` is leeg, er zijn nog geen commission-endpoints.
-- Frontend: `models/commission.model.ts` gebruikt andere veldnamen (`client_name`, `piece_type`,
-  `status`, …) dan het backend-schema (`name`, `pieceType`, geen `status`). Home-formulier,
-  portal en admin werken nog met mock-data.
+- Commissions: `POST/GET /commissions`, `GET /commissions/:id` (eigenaar of admin, anders 404),
+  `PATCH /commissions/:id/status` en `DELETE /commissions/:id` (admin). Frontend-model volgt
+  het backend-schema; home-formulier, portal en admin gebruiken de API.
+- Referentiebestanden: het formulier toont geselecteerde bestanden, maar uploaden bestaat nog
+  niet (roadmap fase 4). Wachtwoord-reset is nog mock (fase 5).
+- Frontend: admin-pagina en formulierlabels op de homepage zijn nog alleen Engels (fase 7).

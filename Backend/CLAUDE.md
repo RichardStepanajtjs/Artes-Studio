@@ -26,6 +26,10 @@ Zie ook `../CLAUDE.md`.
 - Schema's met `@Schema({ timestamps: true })`. Sla wachtwoorden alleen gehasht op
   (`passwordHash`) en stuur dat veld nooit terug in een response.
 - Controllerpaden zonder `/api`-prefix: Traefik stript die al.
+- Mongoose-imports: de ESM-build exporteert niet alles als named export (`Connection`,
+  `ConnectionStates` ontbreken). Gebruik `import type` voor types en de default-export
+  (`mongoose.ConnectionStates`) voor de rest. vitest merkt dit niet op: test na `npm run build`
+  ook of `node dist/main` opstart.
 - Stijl: prettier (`singleQuote`, `trailingComma: all`), 2 spaties. Tests met vitest
   (`globals: true`), niet jest.
 

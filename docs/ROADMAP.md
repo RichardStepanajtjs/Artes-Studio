@@ -7,7 +7,7 @@ Phase details live in the sections below; update them when plans change.
 
 - [x] **Phase 0 — Repo hygiene** (`chore/repo-hygiene`)
 - [x] **Phase 1 — Backend foundation** (`fix/backend-foundation`)
-- [ ] **Phase 2 — Authentication** (`feature/auth`)
+- [x] **Phase 2 — Authentication** (`feature/auth`)
 - [ ] **Phase 3 — Commissions API** (`feature/commissions-api`)
 - [ ] **Phase 4 — Reference file uploads** (`feature/reference-uploads`)
 - [ ] **Phase 5 — E-mail** (`feature/email`)
@@ -50,11 +50,11 @@ Frontend
 
 ## Phase 3 — Commissions API
 
-- [ ] Schema/DTO: `owner` (ref `User`), `status` enum `received | in_progress | awaiting_approval | complete | on_hold`
-- [ ] `POST /commissions` (user), `GET /commissions?status=` (own / all for admin), `GET /commissions/:id` (owner/admin)
-- [ ] `PATCH /commissions/:id/status`, `DELETE /commissions/:id` (admin)
-- [ ] Specs for access rules
-- [ ] Frontend model matches backend field names; home form, portal and admin use the real API; status labels en/nl
+- [x] Schema/DTO: `owner` (ref `User`), `status` enum `received | in_progress | awaiting_approval | complete | on_hold`
+- [x] `POST /commissions` (user), `GET /commissions?status=` (own / all for admin), `GET /commissions/:id` (owner/admin)
+- [x] `PATCH /commissions/:id/status`, `DELETE /commissions/:id` (admin)
+- [x] Specs for access rules
+- [x] Frontend model matches backend field names; home form, portal and admin use the real API; status labels en/nl
 
 ## Phase 4 — Reference file uploads
 
@@ -79,6 +79,7 @@ Frontend
 - [ ] `docker-compose.prod.yml` + `Traefik/traefik.prod.yml` (Let's Encrypt, HSTS, rate limit, no public dashboard, no mongo-express)
 - [ ] `scripts/backup-mongo.sh` (database + uploads, 14-day retention)
 - [ ] GitHub Actions CI: backend lint/test/build, frontend build, Docker builds
+- [ ] CI smoke test: start the built backend against a MongoDB service and check `/health` (unit tests missed an ESM import crash in phase 3)
 - [ ] `docs/DEPLOY.md`: VPS setup, firewall, DNS, secrets, deploy, backup/restore, updates
 
 ## Phase 7 — Finishing

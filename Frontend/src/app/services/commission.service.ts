@@ -1,31 +1,32 @@
-import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { Commission } from '../models/commission.model';
+import { Commission, CommissionStatus, NewCommission } from '../models/commission.model';
 
 @Injectable({ providedIn: 'root' })
 export class CommissionService {
+  private http = inject(HttpClient);
   private readonly baseUrl = '/api/commissions';
 
-  constructor(private http: HttpClient) {}
-
-  getCommissions(): Observable<Commission[]> {
-    return this.http.get<Commission[]>(`${this.baseUrl}`);
+  // Users get their own commissions, admins get all of them.
+  getCommissions(status?: CommissionStatus): Observable<Commission[]> {
+    const params = status ? new HttpParams().set('status', status) : undefined;
+    return this.http.get<Commission[]>(this.baseUrl, { params });
   }
 
-  getCommissionById(id: number): Observable<Commission> {
+  getCommission(id: string): Observable<Commission> {
     return this.http.get<Commission>(`${this.baseUrl}/${id}`);
   }
 
-  addCommission(commission: Omit<Commission, 'id'>): Observable<Commission> {
-    return this.http.post<Commission>(`${this.baseUrl}`, commission);
+  createCommission(commission: NewCommission): Observable<Commission> {
+    return this.http.post<Commission>(this.baseUrl, commission);
   }
 
-  updateCommission(id: number, commission: Partial<Omit<Commission, 'id'>>): Observable<Commission> {
-    return this.http.put<Commission>(`${this.baseUrl}/${id}`, commission);
+  updateStatus(id: string, status: CommissionStatus): Observable<Commission> {
+    return this.http.patch<Commission>(`${this.baseUrl}/${id}/status`, { status });
   }
 
-  deleteCommission(id: number): Observable<void> {
+  deleteCommission(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

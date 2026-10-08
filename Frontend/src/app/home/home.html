@@ -293,7 +293,7 @@
           </fieldset>
 
           <fieldset>
-            <p class="section-title">The piece</p>
+            <p class="section-title">{{ t()['section.piece'] }}</p>
             <div class="field-row">
               <div class="field">
                 <label>Piece type</label>
@@ -335,7 +335,7 @@
           </fieldset>
 
           <fieldset>
-            <p class="section-title">The Design</p>
+            <p class="section-title">{{ t()['section.commission'] }}</p>
             <div class="field">
               <label>Describe the piece</label>
               <textarea formControlName="description" required></textarea>
@@ -359,7 +359,7 @@
           </fieldset>
 
           <fieldset>
-            <p class="section-title">Timeline</p>
+            <p class="section-title">{{ t()['section.timeline'] }}</p>
             <div class="field">
               <label>Needed by <span class="optional">(optional)</span></label>
               <input type="date" formControlName="deadline" />
@@ -370,7 +370,12 @@
             <button type="submit" class="btn" [disabled]="commissionForm.invalid">{{ t()['submit.button'] }}</button>
           </div>
           @if (submitStatus) {
-            <p class="status is-visible">{{ submitStatus }}</p>
+            <p class="status is-visible">
+              {{ t()[submitStatus] }}
+              @if (submitStatus === 'submit.sent') {
+                <a routerLink="/portal" style="color:var(--gold-ink);">{{ t()['submit.portalLink'] }}</a>
+              }
+            </p>
           }
         </form>
       }

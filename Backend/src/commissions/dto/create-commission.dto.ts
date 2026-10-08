@@ -1,99 +1,74 @@
 import {
-  IsEmail,
-  IsNotEmpty,
-  IsString,
-  IsOptional,
-  IsIn,
-  IsArray,
-  ValidateNested,
   IsDateString,
-  IsNumber,
+  IsEmail,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MaxLength,
 } from 'class-validator';
-import { Type } from 'class-transformer';
+import { METALS, PIECE_TYPES } from '../schemas/commissions.schema.js';
 
-class ReferenceFileDto {
-  @IsString()
-  @IsNotEmpty()
-  fileName: string;
-
-  @IsString()
-  @IsNotEmpty()
-  fileUrl: string;
-
-  @IsNumber()
-  @IsNotEmpty()
-  fileSize: number;
-}
-
+// owner and status are set by the server; referenceFiles by the upload endpoint.
 export class CreateCommissionDto {
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   name: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(200)
   studio?: string;
 
   @IsEmail()
   @IsNotEmpty()
+  @MaxLength(254)
   email: string;
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(50)
   phone: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(50)
   vat?: string;
 
   @IsString()
   @IsOptional()
-  @IsIn([
-    'Engagement ring',
-    'Wedding band',
-    'Pendant',
-    'Earrings',
-    'Bracelet',
-    'Custom / other',
-  ])
+  @IsIn(PIECE_TYPES)
   pieceType?: string;
 
   @IsString()
   @IsOptional()
-  @IsIn([
-    'Yellow gold',
-    'White gold',
-    'Rose gold',
-    'Platinum',
-    'Silver',
-    'Not sure yet',
-  ])
+  @IsIn(METALS)
   metal?: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(100)
   size?: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(500)
   centerStone?: string;
 
   @IsString()
   @IsOptional()
+  @MaxLength(500)
   accentStones?: string;
 
   @IsString()
   @IsNotEmpty()
+  @MaxLength(5000)
   description: string;
-
-  @IsArray()
-  @IsOptional()
-  @ValidateNested({ each: true })
-  @Type(() => ReferenceFileDto)
-  referenceFiles?: ReferenceFileDto[];
 
   @IsString()
   @IsOptional()
+  @MaxLength(5000)
   notes?: string;
 
   @IsDateString()

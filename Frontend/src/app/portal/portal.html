@@ -6,30 +6,36 @@
     </div>
 
     <div class="list-actions">
-      <a class="new-commission-btn" [routerLink]="['/']" fragment="commission" aria-label="Start a new design" title="Start a new design">
+      <a class="new-commission-btn" [routerLink]="['/']" fragment="commission" [attr.aria-label]="t()['portal.newDesign']" [title]="t()['portal.newDesign']">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
       </a>
     </div>
 
     <div class="commission-list">
-      @for (commission of commissions; track commission.id) {
-        <div class="commission-card">
-          <div class="commission-top">
-            <div>
-              <p class="commission-name">{{ commission.piece_type || 'Custom piece' }}</p>
-              <p class="commission-meta">
-                @if (commission.metal) { {{ commission.metal }} · } 
-                Submitted {{ formatDate(commission.created_at) }}
-              </p>
+      @if (loading()) {
+        <p class="empty-state">{{ t()['portal.loading'] }}</p>
+      } @else if (loadFailed()) {
+        <p class="empty-state">{{ t()['portal.loadFailed'] }}</p>
+      } @else {
+        @for (commission of commissions(); track commission._id) {
+          <div class="commission-card">
+            <div class="commission-top">
+              <div>
+                <p class="commission-name">{{ commission.pieceType || t()['portal.customPiece'] }}</p>
+                <p class="commission-meta">
+                  @if (commission.metal) { {{ commission.metal }} · }
+                  {{ t()['portal.submitted'] }} {{ formatDate(commission.createdAt) }}
+                </p>
+              </div>
+              <span class="status-badge" [ngClass]="'status-' + commission.status">
+                {{ statusLabels()[commission.status] }}
+              </span>
             </div>
-            <span class="status-badge" [ngClass]="'status-' + commission.status">
-              {{ STATUS_LABELS[commission.status] }}
-            </span>
+            <p class="commission-desc">{{ commission.description }}</p>
           </div>
-          <p class="commission-desc">{{ commission.description }}</p>
-        </div>
-      } @empty {
-        <p class="empty-state">{{ t()['portal.emptyState'] }}</p>
+        } @empty {
+          <p class="empty-state">{{ t()['portal.emptyState'] }}</p>
+        }
       }
     </div>
   </div>
