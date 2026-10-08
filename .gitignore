@@ -3,3 +3,16 @@ node_modules
 # Claude Code: personal, not shared
 CLAUDE.local.md
 .claude/settings.local.json
+
+# Secrets and certificates (never commit)
+.env
+Traefik/certs/
+Traefik/acme.json
+
+# Build artefacts
+dist/
+*.tsbuildinfo
+
+# Runtime data
+uploads/
+backups/

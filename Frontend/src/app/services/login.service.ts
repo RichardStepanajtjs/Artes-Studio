@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, Injector, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs/internal/operators/tap';
 import { LoginResponse } from '../models/login-response.model';
@@ -23,8 +23,8 @@ function decodeJwtPayload(token: string): Record<string, any> | null {
 })
 export class LoginService {
   private http = inject(HttpClient);
-  private router = inject(Router);
-  private apiUrl = 'https://nest.traefik.me/users';
+  private injector = inject(Injector);
+  private apiUrl = '/api/users';
 
   isLoggedIn = signal(false);
   isAdmin = signal(false);
@@ -40,6 +40,10 @@ export class LoginService {
         sessionStorage.removeItem('token');
       }
     }
+  }
+
+  private get router(): Router {
+    return this.injector.get(Router);
   }
 
   login(email: string, password: string) {
@@ -66,7 +70,7 @@ export class LoginService {
     sessionStorage.removeItem('token');
     this.isLoggedIn.set(false);
     this.isAdmin.set(false);
-    this.router.navigate(['/login']);
+    this.router.navigate(['/auth/login']);
   }
 
   getRol(): string | null {
@@ -96,5 +100,17 @@ export class LoginService {
 
   getLogginStatus() {
     return this.isLoggedIn;
+  }
+
+  signup(email: string, password: string) {
+    return this.http.post(`${this.apiUrl}/signup`, { email, password });
+  }
+
+  requestPasswordReset(email: string) {
+    return this.http.post(`${this.apiUrl}/reset-password`, { email });
+  }
+
+  recoverPassword(password: string, token: string) {
+    return this.http.post(`${this.apiUrl}/set-new-password`, { password, token });
   }
 }

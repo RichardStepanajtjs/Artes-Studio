@@ -5,27 +5,27 @@ import { Commission } from '../models/commission.model';
 
 @Injectable({ providedIn: 'root' })
 export class CommissionService {
-  private readonly baseUrl = 'http://localhost:3000';
+  private readonly baseUrl = '/api/commissions';
 
   constructor(private http: HttpClient) {}
 
   getCommissions(): Observable<Commission[]> {
-    return this.http.get<Commission[]>(`${this.baseUrl}/commissions`);
+    return this.http.get<Commission[]>(`${this.baseUrl}`);
   }
 
   getCommissionById(id: number): Observable<Commission> {
-    return this.http.get<Commission>(`${this.baseUrl}/commissions/${id}`);
+    return this.http.get<Commission>(`${this.baseUrl}/${id}`);
   }
 
   addCommission(commission: Omit<Commission, 'id'>): Observable<Commission> {
-    return this.http.post<Commission>(`${this.baseUrl}/commissions`, commission);
+    return this.http.post<Commission>(`${this.baseUrl}`, commission);
   }
 
   updateCommission(id: number, commission: Partial<Omit<Commission, 'id'>>): Observable<Commission> {
-    return this.http.put<Commission>(`${this.baseUrl}/commissions/${id}`, commission);
+    return this.http.put<Commission>(`${this.baseUrl}/${id}`, commission);
   }
 
   deleteCommission(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/commissions/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }
 }

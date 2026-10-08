@@ -274,8 +274,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     if (typeof window !== 'undefined') {
-      this.initThreeJs();
-      this.animate();
+      if (this.fxCanvasRef?.nativeElement) {
+        this.initThreeJs();
+        this.animate();
+      }
       window.addEventListener('resize', this.onResize.bind(this));
       window.addEventListener('scroll', this.onScroll.bind(this), { passive: true });
     }
@@ -291,9 +293,16 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   switchView(view: 'home' | 'commission'): void {
     this.currentView = view;
     window.scrollTo({ top: 0 });
+    
     if (view === 'home') {
       history.replaceState(null, '', window.location.pathname);
-      setTimeout(() => this.computeStage(), 0);
+      setTimeout(() => {
+        if (!this.scene && this.fxCanvasRef?.nativeElement) {
+          this.initThreeJs();
+          this.animate();
+        }
+        this.computeStage();
+      }, 0);
     } else {
       history.replaceState(null, '', window.location.pathname + '#commission');
     }

@@ -1,0 +1,88 @@
+# Roadmap
+
+Every phase is its own branch and pull request. Check a box once the PR is merged into `main`.
+Phase details live in the sections below; update them when plans change.
+
+## Overview
+
+- [ ] **Phase 0 — Repo hygiene** (`chore/repo-hygiene`)
+- [ ] **Phase 1 — Backend foundation** (`fix/backend-foundation`)
+- [ ] **Phase 2 — Authentication** (`feature/auth`)
+- [ ] **Phase 3 — Commissions API** (`feature/commissions-api`)
+- [ ] **Phase 4 — Reference file uploads** (`feature/reference-uploads`)
+- [ ] **Phase 5 — E-mail** (`feature/email`)
+- [ ] **Phase 6 — Production deployment** (`chore/production-deploy`)
+- [ ] **Phase 7 — Finishing** (`chore/finish`)
+
+## Phase 0 — Repo hygiene
+
+- [x] Stop tracking `Traefik/certs/` and `tsconfig.build.tsbuildinfo`; extend `.gitignore`
+- [x] Remove the empty `Backend/init-mongo.js` directory and its compose mount
+- [x] Route `/api/*` through Traefik with a strip-prefix middleware
+- [x] Frontend services use relative `/api/...` URLs
+- [x] `.env.example` with every variable
+- [x] This roadmap
+
+## Phase 1 — Backend foundation
+
+- [ ] `@nestjs/config` with validated env (`MONGODB_URI`, `JWT_SECRET` ≥ 32 chars); `MongooseModule.forRootAsync`
+- [ ] Global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`), `helmet`, `trust proxy`, shutdown hooks
+- [ ] Fix controller path `comissions` → `commissions` and `ref: 'Commissions'` → `'Commission'`
+- [ ] `GET /health` for Docker healthchecks
+- [ ] Existing specs pass with mocked models
+
+## Phase 2 — Authentication
+
+Backend
+- [ ] `User`: `role` (`user` | `admin`), `passwordHash` with `select: false`, drop `commissions` array
+- [ ] `POST /users/signup`, `POST /users/login` (`{ success, message, token, data: { id, email, role } }`), `GET /users/me`
+- [ ] bcrypt (cost 12), generic "Invalid credentials", 409 on duplicate e-mail
+- [ ] `JwtAuthGuard`, `RolesGuard`, `@Roles()`, `@CurrentUser()`; `JWT_EXPIRES_IN`
+- [ ] Rate limit on login/signup (`@nestjs/throttler`)
+- [ ] Seed admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+
+Frontend
+- [ ] Remove `AuthService`; use `LoginService` everywhere
+- [ ] `authInterceptor` (Bearer token, logout on 401)
+- [ ] Guards redirect to `/auth/login`; admin → `/admin`, user → `/portal`
+- [ ] Admin page loses its mock login form
+- [ ] Signup via `LoginService.signup`, password min. 8, errors in en/nl
+
+## Phase 3 — Commissions API
+
+- [ ] Schema/DTO: `owner` (ref `User`), `status` enum `received | in_progress | awaiting_approval | complete | on_hold`
+- [ ] `POST /commissions` (user), `GET /commissions?status=` (own / all for admin), `GET /commissions/:id` (owner/admin)
+- [ ] `PATCH /commissions/:id/status`, `DELETE /commissions/:id` (admin)
+- [ ] Specs for access rules
+- [ ] Frontend model matches backend field names; home form, portal and admin use the real API; status labels en/nl
+
+## Phase 4 — Reference file uploads
+
+- [ ] `POST /commissions/:id/files` (owner, multipart, max 10 × 20 MB, whitelist jpg/png/webp/pdf/stl/3dm/obj)
+- [ ] Stored under `UPLOAD_DIR` with random names; `GET /commissions/:id/files/:fileId` streams as attachment
+- [ ] Files removed when a commission is deleted
+- [ ] Frontend uploads with `FormData`, downloads as blob
+
+## Phase 5 — E-mail
+
+- [ ] `MailModule` (nodemailer, SMTP from env); failures are logged, never fail the request
+- [ ] Password reset: `POST /users/reset-password`, `POST /users/set-new-password` (hashed token, 1 h expiry)
+- [ ] Notify admin on new commission, client on status change (en + nl in one mail)
+- [ ] Mailpit service in local `docker-compose.yml`
+- [ ] Frontend recovery mode reads `?reset=<token>`
+
+## Phase 6 — Production deployment
+
+- [ ] Backend Dockerfile: multi-stage `node:24-slim`, `npm ci`, prune dev deps, non-root, healthcheck
+- [ ] Frontend: `npm ci`, unprivileged nginx, gzip, caching, security headers / CSP
+- [ ] MongoDB pinned, root + least-privilege app user via `mongo/init-mongo.js`, internal network only
+- [ ] `docker-compose.prod.yml` + `Traefik/traefik.prod.yml` (Let's Encrypt, HSTS, rate limit, no public dashboard, no mongo-express)
+- [ ] `scripts/backup-mongo.sh` (database + uploads, 14-day retention)
+- [ ] GitHub Actions CI: backend lint/test/build, frontend build, Docker builds
+- [ ] `docs/DEPLOY.md`: VPS setup, firewall, DNS, secrets, deploy, backup/restore, updates
+
+## Phase 7 — Finishing
+
+- [ ] Remaining hardcoded English texts to en/nl
+- [ ] Security review of the full diff; fix findings
+- [ ] Root `README.md`; clean up "Huidige staat" in `CLAUDE.md`

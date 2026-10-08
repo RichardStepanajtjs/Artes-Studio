@@ -3,13 +3,17 @@ import { AdminComponent } from './admin/admin';
 import { PricingComponent } from './pricing/pricing';
 import { PortalComponent } from './portal/portal';
 import { HomeComponent } from './home/home';
-import { LoginComponent } from './auth/login/login';
-import { authGuard } from './auth/auth.guard';
+import { LoginComponent } from './login/login';
+
+import { adminGuard } from './guards/admin-guard'; 
+import { loginGuard } from './guards/login-guard'; 
+import { alreadyLoggedInGuard } from './guards/already-logged-in-guard'; 
 
 export const routes: Routes = [
-    {path: '', component: HomeComponent},
-    {path: 'admin', component: AdminComponent},
-    {path: 'pricing', component: PricingComponent},
-    {path: 'portal', component: PortalComponent, canActivate: [authGuard]},
-    {path: 'auth/login', component: LoginComponent}
-];
+    { path: '', component: HomeComponent },
+    { path: 'home', redirectTo: '', pathMatch: 'full' }, 
+    { path: 'admin', component: AdminComponent, canActivate: [adminGuard] },
+    { path: 'pricing', component: PricingComponent },
+    { path: 'portal', component: PortalComponent, canActivate: [loginGuard] },
+    { path: 'auth/login', component: LoginComponent, canActivate: [alreadyLoggedInGuard] }
+];  
