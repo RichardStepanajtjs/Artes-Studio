@@ -5,7 +5,7 @@ Phase details live in the sections below; update them when plans change.
 
 ## Overview
 
-- [ ] **Phase 0 — Repo hygiene** (`chore/repo-hygiene`)
+- [x] **Phase 0 — Repo hygiene** (`chore/repo-hygiene`)
 - [ ] **Phase 1 — Backend foundation** (`fix/backend-foundation`)
 - [ ] **Phase 2 — Authentication** (`feature/auth`)
 - [ ] **Phase 3 — Commissions API** (`feature/commissions-api`)
@@ -25,11 +25,11 @@ Phase details live in the sections below; update them when plans change.
 
 ## Phase 1 — Backend foundation
 
-- [ ] `@nestjs/config` with validated env (`MONGODB_URI`, `JWT_SECRET` ≥ 32 chars); `MongooseModule.forRootAsync`
-- [ ] Global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`), `helmet`, `trust proxy`, shutdown hooks
-- [ ] Fix controller path `comissions` → `commissions` and `ref: 'Commissions'` → `'Commission'`
-- [ ] `GET /health` for Docker healthchecks
-- [ ] Existing specs pass with mocked models
+- [x] `@nestjs/config` with validated env (`MONGODB_URI`, `JWT_SECRET` ≥ 32 chars); `MongooseModule.forRootAsync`
+- [x] Global `ValidationPipe` (`whitelist`, `forbidNonWhitelisted`, `transform`), `helmet`, `trust proxy`, shutdown hooks
+- [x] Fix controller path `comissions` → `commissions` and `ref: 'Commissions'` → `'Commission'`
+- [x] `GET /health` for Docker healthchecks
+- [x] Existing specs pass with mocked models
 
 ## Phase 2 — Authentication
 
