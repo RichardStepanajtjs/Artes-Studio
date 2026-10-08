@@ -21,4 +21,24 @@ describe('validateEnv', () => {
       /JWT_SECRET/,
     );
   });
+
+  it('defaults JWT_EXPIRES_IN to 8h', () => {
+    expect(validateEnv(valid).JWT_EXPIRES_IN).toBe('8h');
+  });
+
+  it('requires ADMIN_EMAIL and ADMIN_PASSWORD together', () => {
+    expect(() =>
+      validateEnv({ ...valid, ADMIN_EMAIL: 'admin@example.com' }),
+    ).toThrow(/set together/);
+  });
+
+  it('rejects a short ADMIN_PASSWORD', () => {
+    expect(() =>
+      validateEnv({
+        ...valid,
+        ADMIN_EMAIL: 'admin@example.com',
+        ADMIN_PASSWORD: 'short',
+      }),
+    ).toThrow(/ADMIN_PASSWORD/);
+  });
 });

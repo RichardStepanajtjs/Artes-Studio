@@ -2,6 +2,9 @@ export interface EnvironmentVariables {
   PORT: number;
   MONGODB_URI: string;
   JWT_SECRET: string;
+  JWT_EXPIRES_IN: string;
+  ADMIN_EMAIL?: string;
+  ADMIN_PASSWORD?: string;
 }
 
 // Fails fast at startup when required configuration is missing or unsafe.
@@ -20,9 +23,28 @@ export function validateEnv(
     errors.push('JWT_SECRET must be at least 32 characters long');
   }
 
+  const jwtExpiresIn = (config.JWT_EXPIRES_IN as string | undefined) || '8h';
+  if (!/^\d+[smhd]?$/.test(jwtExpiresIn)) {
+    errors.push('JWT_EXPIRES_IN must look like 3600, 30m, 8h or 7d');
+  }
+
   const port = Number(config.PORT ?? 3000);
   if (!Number.isInteger(port) || port <= 0) {
     errors.push('PORT must be a positive integer');
+  }
+
+  // The admin seed is optional, but both values are needed when one is set.
+  const adminEmail = (config.ADMIN_EMAIL as string | undefined) || undefined;
+  const adminPassword =
+    (config.ADMIN_PASSWORD as string | undefined) || undefined;
+  if (Boolean(adminEmail) !== Boolean(adminPassword)) {
+    errors.push('ADMIN_EMAIL and ADMIN_PASSWORD must be set together');
+  }
+  if (
+    adminPassword &&
+    (adminPassword.length < 12 || adminPassword.length > 72)
+  ) {
+    errors.push('ADMIN_PASSWORD must be between 12 and 72 characters long');
   }
 
   if (errors.length > 0) {
@@ -36,5 +58,8 @@ export function validateEnv(
     PORT: port,
     MONGODB_URI: mongoUri as string,
     JWT_SECRET: jwtSecret as string,
+    JWT_EXPIRES_IN: jwtExpiresIn,
+    ADMIN_EMAIL: adminEmail,
+    ADMIN_PASSWORD: adminPassword,
   };
 }
