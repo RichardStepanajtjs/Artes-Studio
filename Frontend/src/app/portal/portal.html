@@ -11,6 +11,10 @@
       </a>
     </div>
 
+    @if (downloadFailed()) {
+      <p class="empty-state">{{ t()['portal.downloadFailed'] }}</p>
+    }
+
     <div class="commission-list">
       @if (loading()) {
         <p class="empty-state">{{ t()['portal.loading'] }}</p>
@@ -32,6 +36,16 @@
               </span>
             </div>
             <p class="commission-desc">{{ commission.description }}</p>
+            @if (commission.referenceFiles.length) {
+              <ul class="commission-files">
+                @for (file of commission.referenceFiles; track file._id) {
+                  <li class="commission-file">
+                    <span class="commission-file-name">{{ file.originalName }} · {{ formatSize(file.size) }}</span>
+                    <button type="button" class="file-download" (click)="download(commission, file)">{{ t()['portal.download'] }}</button>
+                  </li>
+                }
+              </ul>
+            }
           </div>
         } @empty {
           <p class="empty-state">{{ t()['portal.emptyState'] }}</p>

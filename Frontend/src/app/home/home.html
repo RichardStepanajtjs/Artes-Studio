@@ -342,12 +342,16 @@
             </div>
             <div class="field">
               <label>Reference files <span class="optional">(optional)</span></label>
-              <input type="file" multiple (change)="onFileChange($event)" />
+              <input #fileInput type="file" multiple [accept]="acceptedFiles" (change)="onFileChange($event)" />
+              <p class="field-note">{{ t()['files.hint'] }}</p>
+              @if (fileError) {
+                <p class="field-note field-note-error">{{ t()[fileError] }}</p>
+              }
               <div class="file-list">
                 @for (file of uploadedFiles; track file.name; let i = $index) {
                   <div class="file-row">
                     <span class="file-row-name">{{ file.name }} · {{ formatSize(file.size) }}</span>
-                    <button type="button" class="file-row-remove" (click)="removeFile(i)">✕</button>
+                    <button type="button" class="file-row-remove" (click)="removeFile(i)" [attr.aria-label]="t()['files.remove']">✕</button>
                   </div>
                 }
               </div>

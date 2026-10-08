@@ -5,10 +5,16 @@ import * as THREE from 'three';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
 import { RouterLink, ActivatedRoute } from '@angular/router';
+import { switchMap, of } from 'rxjs';
 import { RingTheme } from '../models/ringtheme.models';
 import { LoginService } from '../services/login.service';
 import { CommissionService } from '../services/commission.service';
-import { NewCommission } from '../models/commission.model';
+import {
+  ALLOWED_FILE_EXTENSIONS,
+  MAX_FILE_SIZE,
+  MAX_FILES_PER_UPLOAD,
+  NewCommission
+} from '../models/commission.model';
 
 @Component({
   selector: 'app-home',
@@ -28,13 +34,17 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   // View State
   currentView: 'home' | 'commission' = 'home';
   isAuthenticated = this.loginService.isLoggedIn;
-  submitStatus: '' | 'submit.sending' | 'submit.sent' | 'submit.loginRequired' | 'submit.failed' = '';
+  submitStatus: '' | 'submit.sending' | 'submit.sent' | 'submit.loginRequired' | 'submit.failed'
+    | 'submit.uploadFailed' = '';
+  fileError: '' | 'files.tooMany' | 'files.rejected' = '';
+  readonly acceptedFiles = ALLOWED_FILE_EXTENSIONS.join(',');
   
   // Element Refs
   @ViewChild('fxCanvas') fxCanvasRef!: ElementRef<HTMLDivElement>;
   @ViewChild('fxCanvasLens') fxCanvasLensRef!: ElementRef<HTMLDivElement>;
   @ViewChild('ringLensFrame') ringLensFrameRef!: ElementRef<HTMLDivElement>;
   @ViewChild('stepsContainer') stepsContainerRef!: ElementRef<HTMLElement>;
+  @ViewChild('fileInput') fileInputRef?: ElementRef<HTMLInputElement>;
   
   // Three.js Properties
   private scene!: THREE.Scene;
@@ -186,6 +196,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "submit.loginRequired": "Please log in to submit a design.",
       "submit.failed": "Sending failed. Check the fields and try again.",
       "submit.portalLink": "Go to the portal",
+      "submit.uploadFailed": "Your design was sent, but the files could not be uploaded. Please email them instead.",
+      "files.hint": "JPG, PNG, WEBP, PDF, STL, 3DM or OBJ · max. 20 MB per file, 10 files",
+      "files.tooMany": "You can attach up to 10 files.",
+      "files.rejected": "Some files were skipped: only JPG, PNG, WEBP, PDF, STL, 3DM or OBJ up to 20 MB.",
+      "files.remove": "Remove file",
       "direct.email": "Prefer to write it yourself? Email directly at "
     },
     nl: {
@@ -259,6 +274,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "submit.loginRequired": "Log in om een ontwerp te versturen.",
       "submit.failed": "Versturen mislukt. Controleer de velden en probeer opnieuw.",
       "submit.portalLink": "Naar het portaal",
+      "submit.uploadFailed": "Je ontwerp is verstuurd, maar de bestanden konden niet geüpload worden. Mail ze ons liever.",
+      "files.hint": "JPG, PNG, WEBP, PDF, STL, 3DM of OBJ · max. 20 MB per bestand, 10 bestanden",
+      "files.tooMany": "Je kunt maximaal 10 bestanden toevoegen.",
+      "files.rejected": "Sommige bestanden zijn overgeslagen: alleen JPG, PNG, WEBP, PDF, STL, 3DM of OBJ tot 20 MB.",
+      "files.remove": "Bestand verwijderen",
       "direct.email": "Liever zelf schrijven? Mail rechtstreeks naar "
     }
   } as const;
@@ -336,11 +356,18 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   // Form & File Handling
+  // Same rules as the backend, so users see problems before submitting.
   onFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
-    if (input.files) {
-      this.uploadedFiles = Array.from(input.files);
-    }
+    const selected = Array.from(input.files ?? []);
+    const accepted = selected.filter(file => {
+      const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+      return (ALLOWED_FILE_EXTENSIONS as readonly string[]).includes(ext)
+        && file.size <= MAX_FILE_SIZE;
+    });
+    this.fileError = accepted.length < selected.length ? 'files.rejected' : '';
+    if (accepted.length > MAX_FILES_PER_UPLOAD) this.fileError = 'files.tooMany';
+    this.uploadedFiles = accepted.slice(0, MAX_FILES_PER_UPLOAD);
   }
 
   removeFile(index: number): void {
@@ -362,16 +389,23 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.commissionForm.disable();
     this.submitStatus = 'submit.sending';
-    this.commissionService.createCommission(this.buildCommission()).subscribe({
+    const files = [...this.uploadedFiles];
+    let created = false;
+    this.commissionService.createCommission(this.buildCommission()).pipe(
+      switchMap(commission => {
+        created = true;
+        return files.length ? this.commissionService.uploadFiles(commission._id, files) : of(commission);
+      })
+    ).subscribe({
       next: () => {
         this.submitStatus = 'submit.sent';
-        this.commissionForm.enable();
-        this.resetCommissionForm();
-        this.uploadedFiles = [];
+        this.clearSubmittedForm();
       },
       error: () => {
-        this.submitStatus = 'submit.failed';
-        this.commissionForm.enable();
+        // The commission exists even when only the file upload failed.
+        this.submitStatus = created ? 'submit.uploadFailed' : 'submit.failed';
+        if (created) this.clearSubmittedForm();
+        else this.commissionForm.enable();
       }
     });
   }
@@ -382,6 +416,14 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
       .filter(([, value]) => value !== '' && value !== null);
     return Object.fromEntries(entries) as NewCommission;
+  }
+
+  private clearSubmittedForm(): void {
+    this.commissionForm.enable();
+    this.resetCommissionForm();
+    this.uploadedFiles = [];
+    this.fileError = '';
+    if (this.fileInputRef) this.fileInputRef.nativeElement.value = '';
   }
 
   private resetCommissionForm(): void {

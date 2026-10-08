@@ -23,6 +23,10 @@ services:
         condition: service_healthy
     env_file: 
       .env
+    environment:
+      - UPLOAD_DIR=/data/uploads
+    volumes:
+      - uploads:/data/uploads
     labels:
       - "traefik.enable=true" 
       - "traefik.http.routers.backend.rule=Host(`artesstudio.traefik.me`) && PathPrefix(`/api`)"
@@ -80,3 +84,4 @@ networks:
 
 volumes:
   mongo-data:
+  uploads:

@@ -26,6 +26,17 @@ export class CommissionService {
     return this.http.patch<Commission>(`${this.baseUrl}/${id}/status`, { status });
   }
 
+  uploadFiles(id: string, files: File[]): Observable<Commission> {
+    const body = new FormData();
+    files.forEach(file => body.append('files', file, file.name));
+    return this.http.post<Commission>(`${this.baseUrl}/${id}/files`, body);
+  }
+
+  // Downloaded through HttpClient so the auth interceptor adds the token.
+  downloadFile(id: string, fileId: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/${id}/files/${fileId}`, { responseType: 'blob' });
+  }
+
   deleteCommission(id: string): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}/${id}`);
   }

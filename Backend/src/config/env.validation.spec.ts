@@ -22,6 +22,10 @@ describe('validateEnv', () => {
     );
   });
 
+  it('defaults UPLOAD_DIR to uploads', () => {
+    expect(validateEnv(valid).UPLOAD_DIR).toBe('uploads');
+  });
+
   it('defaults JWT_EXPIRES_IN to 8h', () => {
     expect(validateEnv(valid).JWT_EXPIRES_IN).toBe('8h');
   });

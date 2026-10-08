@@ -8,7 +8,7 @@ Phase details live in the sections below; update them when plans change.
 - [x] **Phase 0 — Repo hygiene** (`chore/repo-hygiene`)
 - [x] **Phase 1 — Backend foundation** (`fix/backend-foundation`)
 - [x] **Phase 2 — Authentication** (`feature/auth`)
-- [ ] **Phase 3 — Commissions API** (`feature/commissions-api`)
+- [x] **Phase 3 — Commissions API** (`feature/commissions-api`)
 - [ ] **Phase 4 — Reference file uploads** (`feature/reference-uploads`)
 - [ ] **Phase 5 — E-mail** (`feature/email`)
 - [ ] **Phase 6 — Production deployment** (`chore/production-deploy`)
@@ -58,10 +58,10 @@ Frontend
 
 ## Phase 4 — Reference file uploads
 
-- [ ] `POST /commissions/:id/files` (owner, multipart, max 10 × 20 MB, whitelist jpg/png/webp/pdf/stl/3dm/obj)
-- [ ] Stored under `UPLOAD_DIR` with random names; `GET /commissions/:id/files/:fileId` streams as attachment
-- [ ] Files removed when a commission is deleted
-- [ ] Frontend uploads with `FormData`, downloads as blob
+- [x] `POST /commissions/:id/files` (owner, multipart, max 10 × 20 MB, whitelist jpg/png/webp/pdf/stl/3dm/obj)
+- [x] Stored under `UPLOAD_DIR` with random names; `GET /commissions/:id/files/:fileId` streams as attachment
+- [x] Files removed when a commission is deleted
+- [x] Frontend uploads with `FormData`, downloads as blob
 
 ## Phase 5 — E-mail
 
