@@ -16,7 +16,7 @@
         </h1>
         <p class="hero-sub">{{ t()['hero.sub'] }}</p>
         <div class="hero-actions">
-          <button class="btn" (click)="switchView('brief')">{{ t()['hero.startBrief'] }}</button>
+          <button class="btn" (click)="switchView('commission')">{{ t()['hero.startCommission'] }}</button>
           <button class="btn-ghost" (click)="scrollToSteps()">{{ t()['hero.seeHow'] }}</button>
         </div>
       </section>
@@ -216,7 +216,7 @@
           <h2>{{ t()['cta.title'] }}</h2>
           <p class="cta-sub">{{ t()['cta.desc'] }}</p>
         </div>
-        <button class="btn" (click)="switchView('brief')">{{ t()['cta.startBrief'] }}</button>
+        <button class="btn" (click)="switchView('commission')">{{ t()['cta.startCommission'] }}</button>
         <p class="cta-sub" style="margin-top:18px; font-size:13px;">{{ t()['cta.orEmail'] }}
           <a href="mailto:you@yourstudio.com" style="color:var(--gold-ink);">{{ t()['cta.emailAddress'] }}</a>
         </p>
@@ -247,15 +247,15 @@
   </div>
 }
 
-@if (currentView === 'brief') {
-  <div id="page-brief">
-    <main class="brief-main">
-      <p class="eyebrow">{{ t()['brief.eyebrow'] }}</p>
-      <h1>{{ t()['brief.title'] }}</h1>
-      <p class="intro">{{ t()['brief.intro'] }}</p>
+@if (currentView === 'commission') {
+  <div id="page-commission">
+    <main class="commission-main">
+      <p class="eyebrow">{{ t()['commission.eyebrow'] }}</p>
+      <h1>{{ t()['commission.title'] }}</h1>
+      <p class="intro">{{ t()['commission.intro'] }}</p>
 
       @if (!isAuthenticated) {
-        <div class="brief-intro" style="margin-top: 24px;">
+        <div class="commission-intro" style="margin-top: 24px;">
           <p class="intro">{{ t()['auth.gateMessage'] }}
             <a routerLink="/portal" style="color:var(--gold-ink);">{{ t()['auth.gateLink'] }}</a>.
           </p>
@@ -263,7 +263,7 @@
       }
 
       @if (isAuthenticated) {
-        <form [formGroup]="briefForm" (ngSubmit)="onSubmitBrief()">
+        <form [formGroup]="commissionForm" (ngSubmit)="onSubmitCommission()">
           <fieldset>
             <p class="section-title">{{ t()['section.contact'] }}</p>
             <div class="field-row">
@@ -335,7 +335,7 @@
           </fieldset>
 
           <fieldset>
-            <p class="section-title">The brief</p>
+            <p class="section-title">The Design</p>
             <div class="field">
               <label>Describe the piece</label>
               <textarea formControlName="description" required></textarea>
@@ -367,7 +367,7 @@
           </fieldset>
 
           <div class="submit-row">
-            <button type="submit" class="btn" [disabled]="briefForm.invalid">{{ t()['submit.button'] }}</button>
+            <button type="submit" class="btn" [disabled]="commissionForm.invalid">{{ t()['submit.button'] }}</button>
           </div>
           @if (submitStatus) {
             <p class="status is-visible">{{ submitStatus }}</p>

@@ -15,23 +15,23 @@ import { RingTheme } from '../models/ringtheme.models';
   styleUrl: './home.css',
 })
 export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
-  // --- Services ---
+  // Services
   private themeService = inject(ThemeService);
   private langService = inject(LanguageService);
   private route = inject(ActivatedRoute);
 
-  // --- View State ---
-  currentView: 'home' | 'brief' = 'home';
+  // View State
+  currentView: 'home' | 'commission' = 'home';
   isAuthenticated = false; // Mock Auth State
   submitStatus = '';
   
-  // --- Element Refs ---
+  // Element Refs
   @ViewChild('fxCanvas') fxCanvasRef!: ElementRef<HTMLDivElement>;
   @ViewChild('fxCanvasLens') fxCanvasLensRef!: ElementRef<HTMLDivElement>;
   @ViewChild('ringLensFrame') ringLensFrameRef!: ElementRef<HTMLDivElement>;
   @ViewChild('stepsContainer') stepsContainerRef!: ElementRef<HTMLElement>;
   
-  // --- Three.js Properties ---
+  // Three.js Properties
   private scene!: THREE.Scene;
   private camera!: THREE.PerspectiveCamera;
   private renderer!: THREE.WebGLRenderer;
@@ -66,7 +66,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Form State
   uploadedFiles: File[] = [];
-  briefForm = new FormGroup({
+  commissionForm = new FormGroup({
     name: new FormControl('', Validators.required),
     studio: new FormControl(''),
     email: new FormControl('', [Validators.required, Validators.email]),
@@ -111,17 +111,17 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private currentKeyframes = this.RING_THEMES['dark'].keyframes;
   private currentRimMultiplier = this.RING_THEMES['dark'].rimMultiplier;
 
-  // --- Dictionary ---
+  // Dictionary
   private readonly PT = {
     en: {
       "hero.eyebrow": "CAD for the trade",
       "hero.title1": "Every detail your client",
       "hero.title2": "described. Every dimension",
       "hero.title3": "your bench needs.",
-      "hero.sub": "Send me the brief. I return a casting-ready CAD file and photoreal renders your client can approve before a single gram of metal moves.",
-      "hero.startBrief": "Start a brief",
+      "hero.sub": "Send me the design. I return a casting-ready CAD file and photoreal renders your client can approve before a single gram of metal moves.",
+      "hero.startCommission": "Start a design",
       "hero.seeHow": "See how it's built ↓",
-      "step1.eyebrow": "01 — The brief",
+      "step1.eyebrow": "01 — The design",
       "step1.title": "What your client already told you",
       "step1.body": "A phone sketch. A pinned photo. A ring size and a stone they inherited. Send it as it comes — I don't need a technical drawing to start one.",
       "step2.eyebrow": "02 — Blocking the form",
@@ -137,7 +137,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "step5.title": "Something your client can say yes to",
       "step5.body": "Photoreal renders in desired materials — so approval happens before you cut metal, not after.",
       "portfolio.eyebrow": "Recent work",
-      "portfolio.title": "From the last few briefs.",
+      "portfolio.title": "From the last few commissions.",
       "portfolio.desc": "A handful of pieces built the same way — sketch to CAD to render. Hover a piece to see the file before the finish.",
       "portfolio.scrollHint": "Scroll for more →",
       "portfolio.note1": "Placeholder tiles — drop your own images into a ",
@@ -155,10 +155,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "compare.desc": "Drag to compare the CAD render against the finished, cast piece.",
       "compare.tagLeft": "CAD render",
       "compare.tagRight": "Final piece",
-      "cta.eyebrow": "Next brief",
+      "cta.eyebrow": "Next design",
       "cta.title": "Send whatever you've got.",
       "cta.desc": "A sketch, a reference photo, a stone spec sheet — attach it as it comes. I'll come back with a scope and a turnaround.",
-      "cta.startBrief": "Start a brief",
+      "cta.startCommission": "Start a commission",
       "cta.orEmail": "Or email directly at ",
       "cta.emailAddress": "you@yourstudio.com",
       "cta.deliv1": "CAD file (STL / 3DM)",
@@ -166,16 +166,16 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "cta.deliv3": "Photoreal renders",
       "cta.deliv4": "Revisions included",
       "footer.tagline": "Bespoke CAD for jewellers & goldsmiths",
-      "brief.eyebrow": "Start a brief",
-      "brief.title": "Tell me about the piece.",
-      "brief.intro": "Fill in what you already know — skip anything you don't. This becomes the starting point for the CAD file, so the more specific, the fewer rounds of back-and-forth before the first render.",
-      "auth.gateMessage": "You'll need an account to submit a brief — that's also how you'll check its status afterward. ",
+      "commission.eyebrow": "Start a design",
+      "commission.title": "Tell me about the piece.",
+      "commission.intro": "Fill in what you already know — skip anything you don't. This becomes the starting point for the CAD file, so the more specific, the fewer rounds of back-and-forth before the first render.",
+      "auth.gateMessage": "You'll need an account to submit a design — that's also how you'll check its status afterward. ",
       "auth.gateLink": "Log in or create one here",
       "section.contact": "Contact",
       "section.piece": "The piece",
-      "section.brief": "The brief",
+      "section.commission": "The design",
       "section.timeline": "Timeline",
-      "submit.button": "Send this brief",
+      "submit.button": "Send this design",
       "direct.email": "Prefer to write it yourself? Email directly at "
     },
     nl: {
@@ -183,10 +183,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "hero.title1": "Elk detail dat je klant",
       "hero.title2": "beschreef. Elke maat",
       "hero.title3": "die je werkbank nodig heeft.",
-      "hero.sub": "Stuur me de briefing. Ik lever een gietklaar CAD-bestand en fotorealistische renders die je klant kan goedkeuren voordat er één gram metaal beweegt.",
-      "hero.startBrief": "Start een briefing",
+      "hero.sub": "Stuur me het ontwerp. Ik lever een gietklaar CAD-bestand en fotorealistische renders die je klant kan goedkeuren voordat er één gram metaal beweegt.",
+      "hero.startCommission": "Start een ontwerp",
       "hero.seeHow": "Bekijk hoe het werkt ↓",
-      "step1.eyebrow": "01 — De briefing",
+      "step1.eyebrow": "01 — Het ontwerp",
       "step1.title": "Wat je klant je al vertelde",
       "step1.body": "Een schets op de telefoon. Een gepinde foto. Een ringmaat en een steen die ze erfden. Stuur het zoals het is — ik heb geen technische tekening nodig om te starten.",
       "step2.eyebrow": "02 — Vorm bepalen",
@@ -202,7 +202,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "step5.title": "Iets waar je klant volmondig ja op zegt",
       "step5.body": "Fotorealistische renders in het gewenste materiaal — zodat goedkeuring gebeurt voordat je in het metaal zaagt, niet erna.",
       "portfolio.eyebrow": "Recent werk",
-      "portfolio.title": "Uit de laatste briefings.",
+      "portfolio.title": "Uit de laatste commissies.",
       "portfolio.desc": "Een aantal stukken op dezelfde manier gemaakt — van schets naar CAD naar render. Beweeg over een stuk om het bestand te zien vóór de afwerking.",
       "portfolio.scrollHint": "Scroll voor meer →",
       "portfolio.note1": "Placeholders — plaats je eigen afbeeldingen in een ",
@@ -223,10 +223,10 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "compare.note1": "Placeholder — vervang door ",
       "compare.note2": " en ",
       "compare.note3": " om je eigen voor-en-na te tonen.",
-      "cta.eyebrow": "Volgende briefing",
+      "cta.eyebrow": "Volgend ontwerp",
       "cta.title": "Stuur wat je hebt.",
       "cta.desc": "Een schets, een referentiefoto, een steenspecificatie — voeg het toe zoals het is. Ik kom terug met een scope en een doorlooptijd.",
-      "cta.startBrief": "Start een briefing",
+      "cta.startCommission": "Start een ontwerp",
       "cta.orEmail": "Of mail rechtstreeks naar ",
       "cta.emailAddress": "you@yourstudio.com",
       "cta.deliv1": "CAD-bestand (STL / 3DM)",
@@ -234,16 +234,16 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "cta.deliv3": "Fotorealistische renders",
       "cta.deliv4": "Revisies inbegrepen",
       "footer.tagline": "Op maat gemaakte CAD voor juweliers & goudsmeden",
-      "brief.eyebrow": "Start een briefing",
-      "brief.title": "Vertel me over het stuk.",
-      "brief.intro": "Vul in wat je al weet — sla over wat je niet weet. Dit is het startpunt voor het CAD-bestand, dus hoe specifieker, hoe minder heen-en-weer voor de eerste render.",
-      "auth.gateMessage": "Je hebt een account nodig om een briefing te versturen — zo kun je ook de status ervan volgen. ",
+      "commission.eyebrow": "Start een ontwerp",
+      "commission.title": "Vertel me over het stuk.",
+      "commission.intro": "Vul in wat je al weet — sla over wat je niet weet. Dit is het startpunt voor het CAD-bestand, dus hoe specifieker, hoe minder heen-en-weer voor de eerste render.",
+      "auth.gateMessage": "Je hebt een account nodig om een ontwerp te versturen — zo kun je ook de status ervan volgen. ",
       "auth.gateLink": "Log hier in of maak er een aan",
       "section.contact": "Contact",
       "section.piece": "Het stuk",
-      "section.brief": "De briefing",
+      "section.commission": "Het ontwerp",
       "section.timeline": "Tijdlijn",
-      "submit.button": "Verstuur deze briefing",
+      "submit.button": "Verstuur dit ontwerp",
       "direct.email": "Liever zelf schrijven? Mail rechtstreeks naar "
     }
   } as const;
@@ -262,8 +262,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     
     this.route.fragment.subscribe(frag => {
-      if (frag === 'brief') {
-        this.currentView = 'brief';
+      if (frag === 'commission') {
+        this.currentView = 'commission';
         window.scrollTo({ top: 0 });
       } else {
         this.currentView = 'home';
@@ -287,15 +287,15 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     window.removeEventListener('scroll', this.onScroll.bind(this));
   }
 
-  // --- UI Interactions ---
-  switchView(view: 'home' | 'brief'): void {
+  // UI Interactions
+  switchView(view: 'home' | 'commission'): void {
     this.currentView = view;
     window.scrollTo({ top: 0 });
     if (view === 'home') {
       history.replaceState(null, '', window.location.pathname);
       setTimeout(() => this.computeStage(), 0);
     } else {
-      history.replaceState(null, '', window.location.pathname + '#brief');
+      history.replaceState(null, '', window.location.pathname + '#commission');
     }
   }
 
@@ -310,7 +310,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  // --- Form & File Handling ---
+  // Form & File Handling
   onFileChange(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files) {
@@ -328,26 +328,26 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     return (bytes / (1024 * 1024)).toFixed(1) + " MB";
   }
 
-  onSubmitBrief(): void {
+  onSubmitCommission(): void {
     if (!this.isAuthenticated) {
-      this.submitStatus = 'Please log in to submit a brief.';
+      this.submitStatus = 'Please log in to submit a design.';
       return;
     }
-    if (this.briefForm.valid) {
-      this.briefForm.disable();
-      this.submitStatus = 'Sending your brief...';
+    if (this.commissionForm.valid) {
+      this.commissionForm.disable();
+      this.submitStatus = 'Sending your design...';
       
       // Mock API call
       setTimeout(() => {
         this.submitStatus = 'Sent! You can track its status in the client portal.';
-        this.briefForm.enable();
-        this.briefForm.reset();
+        this.commissionForm.enable();
+        this.commissionForm.reset();
         this.uploadedFiles = [];
       }, 1500);
     }
   }
 
-  // --- Compare Slider ---
+  // Compare Slider
   startCompareDrag(event: PointerEvent): void {
     this.isDraggingCompare = true;
     this.updateComparePosition(event);
@@ -371,7 +371,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.comparePercent = Math.max(0, Math.min(100, pct));
   }
 
-  // --- Three.js Implementation ---
+  // Three.js Implementation
   private initThreeJs(): void {
     const mount = this.fxCanvasRef.nativeElement;
     const w = mount.clientWidth;

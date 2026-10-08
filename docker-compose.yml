@@ -1,0 +1,81 @@
+services:
+  frontend:
+    build: ./Frontend
+    container_name: frontend
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`artesstudio.traefik.me`)"
+      - "traefik.http.routers.frontend.entrypoints=websecure"
+      - "traefik.http.routers.frontend.tls=true"
+      - "traefik.http.services.frontend.loadbalancer.server.port=4200"
+    networks:
+      - gateway
+      - backend
+      - frontend
+  
+  backend:
+    build: ./Backend
+    container_name: backend
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file: 
+      .env
+    labels:
+      - "traefik.enable=true" 
+      - "traefik.http.routers.backend.rule=Host(`nest.traefik.me`)"
+      - "traefik.http.routers.backend.entrypoints=websecure"
+      - "traefik.http.routers.backend.tls=true"
+      - "traefik.http.services.backend.loadbalancer.server.port=3000"
+    networks:
+      - gateway
+      - backend
+
+  database:
+    image: mongo:latest
+    container_name: database
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "127.0.0.1:27017/test", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - backend
+    env_file:
+      - .env
+    volumes:
+      - mongo-data:/data/db
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    networks:
+      - backend
+      - gateway
+    env_file:
+      - .env
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mongoexpress.rule=Host(`database.traefik.me`)"
+      - "traefik.http.routers.mongoexpress.entrypoints=websecure"
+      - "traefik.http.routers.mongoexpress.tls=true"
+      - "traefik.http.services.mongoexpress.loadbalancer.server.port=8081"
+
+networks:
+  gateway:
+    external: true
+  backend:
+    internal: true
+  frontend:
+
+volumes:
+  mongo-data:

@@ -1,0 +1,123 @@
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 60px 5vw 100px 5vw;
+}
+
+.eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--gold-ink);
+  margin: 0 0 16px 0;
+}
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: clamp(28px, 4.2vw, 40px);
+  margin: 0 0 16px 0;
+}
+.intro {
+  font-size: 15px; line-height: 1.6;
+  color: var(--ivory-dim);
+  max-width: 520px;
+  margin: 0 0 40px 0;
+}
+
+/* auth forms */
+#auth-view { max-width: 400px; }
+.auth-tabs {
+  display: flex; gap: 24px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.auth-tab {
+  background: none; border: none;
+  color: var(--ivory-dim);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 0 0 12px 0;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+}
+.auth-tab.is-active {
+  color: var(--ivory);
+  border-bottom-color: var(--gold);
+}
+.auth-form { display: none; }
+.auth-form.is-active { display: block; }
+
+.field { margin-bottom: 20px; }
+label {
+  display: block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ivory);
+  margin-bottom: 8px;
+}
+input[type="email"], input[type="password"] {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-mid);
+  color: var(--ivory);
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  padding: 10px 2px;
+  outline: none;
+}
+input:focus { border-color: var(--gold-ink); }
+
+.btn {
+  display: inline-block;
+  background: var(--gold);
+  color: var(--ink);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 14px 24px;
+  border: none;
+  border-radius: 2px;
+  cursor: pointer;
+  margin-top: 8px;
+}
+.btn:hover:not(:disabled) { background: var(--gold-light); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.auth-note {
+  font-size: 12px; color: var(--ivory-dim);
+  margin-top: 16px; line-height: 1.5;
+}
+.auth-error {
+  font-size: 13px; color: var(--status-hold);
+  margin-top: 12px; display: none;
+}
+.auth-error.is-visible { display: block; }
+.auth-success {
+  font-size: 13px; color: var(--gold-ink);
+  margin-top: 12px; display: none;
+}
+.auth-success.is-visible { display: block; }
+
+.password-field { position: relative; }
+.password-field input { padding-right: 52px; }
+.password-toggle {
+  position: absolute; right: 0; bottom: 10px;
+  background: none; border: none; cursor: pointer;
+  color: var(--gold-ink);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 4px;
+}
+
+.forgot-link {
+  background: none; border: none;
+  color: var(--ivory-dim);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; letter-spacing: 0.02em;
+  cursor: pointer;
+  padding: 0;
+  margin-top: 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  display: inline-block;
+}
+.forgot-link:hover { color: var(--ivory); }
