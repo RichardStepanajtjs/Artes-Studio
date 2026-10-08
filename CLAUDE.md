@@ -86,6 +86,8 @@ Stand bij het aanmaken van dit bestand; controleer in de code voor je erop bouwt
 - Commissions: `POST/GET /commissions`, `GET /commissions/:id` (eigenaar of admin, anders 404),
   `PATCH /commissions/:id/status` en `DELETE /commissions/:id` (admin). Frontend-model volgt
   het backend-schema; home-formulier, portal en admin gebruiken de API.
-- Referentiebestanden: het formulier toont geselecteerde bestanden, maar uploaden bestaat nog
-  niet (roadmap fase 4). Wachtwoord-reset is nog mock (fase 5).
+- Referentiebestanden: `POST /commissions/:id/files` (multipart `files`, eigenaar) en
+  `GET /commissions/:id/files/:fileId` (download). Regels en limieten in
+  `src/commissions/reference-files.ts`; opslag in `UPLOAD_DIR` (Docker-volume `uploads`).
+- Wachtwoord-reset is nog mock (fase 5).
 - Frontend: admin-pagina en formulierlabels op de homepage zijn nog alleen Engels (fase 7).
