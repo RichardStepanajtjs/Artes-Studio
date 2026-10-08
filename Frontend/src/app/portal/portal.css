@@ -90,3 +90,22 @@ h1 {
   padding-top: 12px;
   border-top: 1px solid var(--border-soft);
 }
+
+/* Reference files with download buttons */
+.commission-files {
+  list-style: none; margin: 12px 0 0 0; padding: 0;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.commission-file {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  font-size: 13px; color: var(--ivory-dim);
+}
+.commission-file-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-download {
+  flex: 0 0 auto;
+  background: none; border: 1px solid var(--border-mid);
+  color: var(--ivory);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 2px; cursor: pointer;
+}

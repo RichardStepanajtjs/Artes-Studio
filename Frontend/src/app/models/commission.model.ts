@@ -25,10 +25,19 @@ export const COMMISSION_STATUS_LABELS: Record<'en' | 'nl', Record<CommissionStat
   }
 };
 
+// Same limits as the backend (Backend/src/commissions/reference-files.ts).
+export const ALLOWED_FILE_EXTENSIONS = [
+  '.jpg', '.jpeg', '.png', '.webp', '.pdf', '.stl', '.3dm', '.obj'
+] as const;
+export const MAX_FILE_SIZE = 20 * 1024 * 1024;
+export const MAX_FILES_PER_UPLOAD = 10;
+
 export interface ReferenceFile {
-  fileName: string;
-  fileUrl: string;
-  fileSize: number;
+  _id: string;
+  originalName: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
 }
 
 // Field names match the backend schema (Backend/src/commissions/schemas).

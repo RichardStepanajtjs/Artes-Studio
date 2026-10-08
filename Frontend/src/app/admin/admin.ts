@@ -5,8 +5,10 @@ import {
   Commission,
   CommissionStatus,
   COMMISSION_STATUSES,
-  COMMISSION_STATUS_LABELS
+  COMMISSION_STATUS_LABELS,
+  ReferenceFile
 } from '../models/commission.model';
+import { saveBlob } from '../utils/save-blob';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
 import { LoginService } from '../services/login.service';
@@ -86,6 +88,18 @@ export class AdminComponent implements OnInit {
         this.error.set(true);
       }
     });
+  }
+
+  download(commission: Commission, file: ReferenceFile): void {
+    this.commissionService.downloadFile(commission._id, file._id).subscribe({
+      next: blob => saveBlob(blob, file.originalName),
+      error: () => this.error.set(true)
+    });
+  }
+
+  formatSize(bytes: number): string {
+    if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
   formatDate(iso: string): string {

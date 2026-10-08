@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
 import { CommissionService } from '../services/commission.service';
-import { Commission, COMMISSION_STATUS_LABELS } from '../models/commission.model';
+import { Commission, COMMISSION_STATUS_LABELS, ReferenceFile } from '../models/commission.model';
+import { saveBlob } from '../utils/save-blob';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -22,6 +23,7 @@ export class PortalComponent implements OnInit {
   commissions = signal<Commission[]>([]);
   loading = signal(true);
   loadFailed = signal(false);
+  downloadFailed = signal(false);
 
   statusLabels = computed(() => COMMISSION_STATUS_LABELS[this.langService.lang()]);
 
@@ -34,7 +36,9 @@ export class PortalComponent implements OnInit {
       "portal.loadFailed": "Your commissions could not be loaded. Please try again later.",
       "portal.customPiece": "Custom piece",
       "portal.submitted": "Submitted",
-      "portal.newDesign": "Start a new design"
+      "portal.newDesign": "Start a new design",
+      "portal.download": "Download",
+      "portal.downloadFailed": "The file could not be downloaded. Please try again."
     },
     nl: {
       "portal.eyebrow": "Klantenportaal",
@@ -44,7 +48,9 @@ export class PortalComponent implements OnInit {
       "portal.loadFailed": "Je ontwerpen konden niet geladen worden. Probeer het later opnieuw.",
       "portal.customPiece": "Ontwerp op maat",
       "portal.submitted": "Ingestuurd",
-      "portal.newDesign": "Start een nieuw ontwerp"
+      "portal.newDesign": "Start een nieuw ontwerp",
+      "portal.download": "Download",
+      "portal.downloadFailed": "Het bestand kon niet gedownload worden. Probeer opnieuw."
     }
   } as const;
 
@@ -75,6 +81,19 @@ export class PortalComponent implements OnInit {
         this.loading.set(false);
       }
     });
+  }
+
+  download(commission: Commission, file: ReferenceFile): void {
+    this.downloadFailed.set(false);
+    this.commissionService.downloadFile(commission._id, file._id).subscribe({
+      next: blob => saveBlob(blob, file.originalName),
+      error: () => this.downloadFailed.set(true)
+    });
+  }
+
+  formatSize(bytes: number): string {
+    if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
   formatDate(iso: string): string {

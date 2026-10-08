@@ -58,6 +58,16 @@
               @if (commission.deadline) { <dt>Needed by</dt><dd>{{ formatDate(commission.deadline) }}</dd> }
               <p class="commission-desc">{{ commission.description }}</p>
               @if (commission.notes) { <p class="commission-desc">{{ commission.notes }}</p> }
+              @if (commission.referenceFiles.length) {
+                <ul class="commission-files">
+                  @for (file of commission.referenceFiles; track file._id) {
+                    <li class="commission-file">
+                      <span class="commission-file-name">{{ file.originalName }} · {{ formatSize(file.size) }}</span>
+                      <button type="button" class="file-download" (click)="download(commission, file)">Download</button>
+                    </li>
+                  }
+                </ul>
+              }
             </dl>
           </div>
         } @empty {
