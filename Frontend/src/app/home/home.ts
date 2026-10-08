@@ -6,6 +6,7 @@ import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { RingTheme } from '../models/ringtheme.models';
+import { LoginService } from '../services/login.service';
 
 @Component({
   selector: 'app-home',
@@ -19,10 +20,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private themeService = inject(ThemeService);
   private langService = inject(LanguageService);
   private route = inject(ActivatedRoute);
+  private loginService = inject(LoginService);
 
   // View State
   currentView: 'home' | 'commission' = 'home';
-  isAuthenticated = false; // Mock Auth State
+  isAuthenticated = this.loginService.isLoggedIn;
   submitStatus = '';
   
   // Element Refs
@@ -338,7 +340,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onSubmitCommission(): void {
-    if (!this.isAuthenticated) {
+    if (!this.isAuthenticated()) {
       this.submitStatus = 'Please log in to submit a design.';
       return;
     }

@@ -1,19 +1,22 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
-import { HydratedDocument, Types } from 'mongoose';
-import { Commission } from '../../commissions/schemas/commissions.schema.js';
+import { HydratedDocument } from 'mongoose';
 
 export type UserDocument = HydratedDocument<User>;
 
+export const USER_ROLES = ['user', 'admin'] as const;
+export type UserRole = (typeof USER_ROLES)[number];
+
 @Schema({ timestamps: true })
 export class User {
-  @Prop({ required: true, unique: true })
+  @Prop({ required: true, unique: true, lowercase: true, trim: true })
   email: string;
 
-  @Prop({ required: true })
+  // Never returned by queries unless explicitly selected with '+passwordHash'.
+  @Prop({ required: true, select: false })
   passwordHash: string;
 
-  @Prop({ type: [{ type: Types.ObjectId, ref: Commission.name }], default: [] })
-  commissions: Types.ObjectId[] | Commission[];
+  @Prop({ type: String, enum: USER_ROLES, default: 'user' })
+  role: UserRole;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

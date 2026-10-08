@@ -1,5 +1,7 @@
-export interface User{
-    email: string;
-    passwordHash: string;
-    commissions: number[];
+export type UserRole = 'user' | 'admin';
+
+export interface User {
+  id: string;
+  email: string;
+  role: UserRole;
 }

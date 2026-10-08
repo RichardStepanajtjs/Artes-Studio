@@ -1,85 +1,55 @@
 <main>
-  @if (!isAuthenticated) {
-    <div id="auth-view">
-      <p class="eyebrow">Admin</p>
-      <h1>Log in.</h1>
-      <form id="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
-        <div class="field">
-          <label for="login-email">Email</label>
-          <input type="email" id="login-email" formControlName="email" required />
-        </div>
-        <div class="field">
-          <label for="login-password">Password</label>
-          <div class="password-field">
-            <input [type]="passwordVisible ? 'text' : 'password'" id="login-password" formControlName="password" required />
-            <button type="button" class="password-toggle" (click)="togglePasswordVisibility()">
-              {{ passwordVisible ? 'Hide' : 'Show' }}
-            </button>
-          </div>
-          <a class="forgot-link" routerLink="/portal">Forgot password? Reset it in the client portal.</a>
-        </div>
-        <button type="submit" class="btn" [disabled]="form.invalid">Log in</button>
-        
-        @if (loginError) {
-          <p class="auth-error is-visible">{{ loginError }}</p>
-        }
-      </form>
+  <div id="dashboard-view">
+    <div class="dash-header">
+      <div>
+        <p class="eyebrow">Admin</p>
+        <h1>Incoming commissions.</h1>
+      </div>
+      <button class="logout-btn" (click)="logout()">Log out</button>
     </div>
-  }
 
-  @if (isAuthenticated) {
-    <div id="dashboard-view">
-      <div class="dash-header">
-        <div>
-          <p class="eyebrow">Admin</p>
-          <h1>Incoming commissions.</h1>
-        </div>
-        <button class="logout-btn" (click)="logout()">Log out</button>
-      </div>
+    <div class="filter-row">
+      <label for="status-filter">Filter</label>
+      <select class="status-filter" id="status-filter" [(ngModel)]="statusFilter" (ngModelChange)="filterCommissions()">
+        <option value="all">All statuses</option>
+        @for (status of ALL_STATUSES; track status) {
+          <option [value]="status">{{ STATUS_LABELS[status] }}</option>
+        }
+      </select>
+    </div>
 
-      <div class="filter-row">
-        <label for="status-filter">Filter</label>
-        <select class="status-filter" id="status-filter" [(ngModel)]="statusFilter" (ngModelChange)="filterCommissions()">
-          <option value="all">All statuses</option>
-          @for (status of ALL_STATUSES; track status) {
-            <option [value]="status">{{ STATUS_LABELS[status] }}</option>
-          }
-        </select>
-      </div>
-
-      <div class="commission-list">
-        @for (commission of filteredCommissions; track commission.id) {
-          <div class="commission-card">
-            <div class="commission-top">
-              <div>
-                <p class="commission-name">{{ commission.piece_type || 'Custom piece' }}</p>
-                <p class="commission-client">
-                  {{ commission.client_name }} 
-                  @if (commission.studio_name) { <span>· {{ commission.studio_name }}</span> }
-                </p>
-              </div>
-              <select 
-                class="status-select" 
-                [ngClass]="'status-' + commission.status"
-                [ngModel]="commission.status"
-                (ngModelChange)="updateCommissionStatus(commission.id, $event)">
-                @for (status of ALL_STATUSES; track status) {
-                  <option [value]="status">{{ STATUS_LABELS[status] }}</option>
-                }
-              </select>
+    <div class="commission-list">
+      @for (commission of filteredCommissions; track commission.id) {
+        <div class="commission-card">
+          <div class="commission-top">
+            <div>
+              <p class="commission-name">{{ commission.piece_type || 'Custom piece' }}</p>
+              <p class="commission-client">
+                {{ commission.client_name }} 
+                @if (commission.studio_name) { <span>· {{ commission.studio_name }}</span> }
+              </p>
             </div>
-            <dl class="commission-details">
-              <dt>Email</dt><dd>{{ commission.client_email }}</dd>
-              <dt>Phone</dt><dd>{{ commission.client_phone }}</dd>
-              @if (commission.metal) { <dt>Metal</dt><dd>{{ commission.metal }}</dd> }
-              @if (commission.deadline) { <dt>Needed by</dt><dd>{{ commission.deadline }}</dd> }
-              <p class="commission-desc">{{ commission.description }}</p>
-            </dl>
+            <select 
+              class="status-select" 
+              [ngClass]="'status-' + commission.status"
+              [ngModel]="commission.status"
+              (ngModelChange)="updateCommissionStatus(commission.id, $event)">
+              @for (status of ALL_STATUSES; track status) {
+                <option [value]="status">{{ STATUS_LABELS[status] }}</option>
+              }
+            </select>
           </div>
-        } @empty {
-          <p class="empty-state">No commissions match this status.</p>
-        }
-      </div>
+          <dl class="commission-details">
+            <dt>Email</dt><dd>{{ commission.client_email }}</dd>
+            <dt>Phone</dt><dd>{{ commission.client_phone }}</dd>
+            @if (commission.metal) { <dt>Metal</dt><dd>{{ commission.metal }}</dd> }
+            @if (commission.deadline) { <dt>Needed by</dt><dd>{{ commission.deadline }}</dd> }
+            <p class="commission-desc">{{ commission.description }}</p>
+          </dl>
+        </div>
+      } @empty {
+        <p class="empty-state">No commissions match this status.</p>
+      }
     </div>
-  }
+  </div>
 </main>
