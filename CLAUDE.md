@@ -79,11 +79,11 @@ Stand bij het aanmaken van dit bestand; controleer in de code voor je erop bouwt
 
 - Backend: vereist `MONGODB_URI` en `JWT_SECRET` (min. 32 tekens) in `.env`, anders start de
   app niet (zie `.env.example`). Healthcheck: `GET /health`.
-- Backend: `CommissionsController` en `UsersController` zijn leeg, er zijn nog geen endpoints.
-  `UsersService` is leeg; login/signup/JWT bestaat nog niet.
+- Auth: `POST /users/signup`, `POST /users/login` (JWT), `GET /users/me`. Beveilig routes met
+  `@UseGuards(JwtAuthGuard, RolesGuard)` + `@Roles('admin')` en `@CurrentUser()` uit `src/auth/`.
+  Admin-account via `ADMIN_EMAIL`/`ADMIN_PASSWORD` in `.env`. Frontend: alleen `LoginService`,
+  token via `authInterceptor`.
+- Backend: `CommissionsController` is leeg, er zijn nog geen commission-endpoints.
 - Frontend: `models/commission.model.ts` gebruikt andere veldnamen (`client_name`, `piece_type`,
-  `status`, …) dan het backend-schema (`name`, `pieceType`, geen `status`).
-- Frontend: twee auth-services naast elkaar (`AuthService` met een boolean in localStorage en
-  `LoginService` met JWT in sessionStorage). `LoginService` is de bedoelde richting.
-- Frontend: guards sturen naar `/login`, de route is `/auth/login`; na admin-login wordt naar
-  `/dashboard` genavigeerd, die route bestaat niet (wel `/admin`).
+  `status`, …) dan het backend-schema (`name`, `pieceType`, geen `status`). Home-formulier,
+  portal en admin werken nog met mock-data.

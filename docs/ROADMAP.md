@@ -6,7 +6,7 @@ Phase details live in the sections below; update them when plans change.
 ## Overview
 
 - [x] **Phase 0 — Repo hygiene** (`chore/repo-hygiene`)
-- [ ] **Phase 1 — Backend foundation** (`fix/backend-foundation`)
+- [x] **Phase 1 — Backend foundation** (`fix/backend-foundation`)
 - [ ] **Phase 2 — Authentication** (`feature/auth`)
 - [ ] **Phase 3 — Commissions API** (`feature/commissions-api`)
 - [ ] **Phase 4 — Reference file uploads** (`feature/reference-uploads`)
@@ -34,19 +34,19 @@ Phase details live in the sections below; update them when plans change.
 ## Phase 2 — Authentication
 
 Backend
-- [ ] `User`: `role` (`user` | `admin`), `passwordHash` with `select: false`, drop `commissions` array
-- [ ] `POST /users/signup`, `POST /users/login` (`{ success, message, token, data: { id, email, role } }`), `GET /users/me`
-- [ ] bcrypt (cost 12), generic "Invalid credentials", 409 on duplicate e-mail
-- [ ] `JwtAuthGuard`, `RolesGuard`, `@Roles()`, `@CurrentUser()`; `JWT_EXPIRES_IN`
-- [ ] Rate limit on login/signup (`@nestjs/throttler`)
-- [ ] Seed admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`
+- [x] `User`: `role` (`user` | `admin`), `passwordHash` with `select: false`, drop `commissions` array
+- [x] `POST /users/signup`, `POST /users/login` (`{ success, message, token, data: { id, email, role } }`), `GET /users/me`
+- [x] bcrypt (cost 12), generic "Invalid credentials", 409 on duplicate e-mail
+- [x] `JwtAuthGuard`, `RolesGuard`, `@Roles()`, `@CurrentUser()`; `JWT_EXPIRES_IN`
+- [x] Rate limit on login/signup (`@nestjs/throttler`)
+- [x] Seed admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD`
 
 Frontend
-- [ ] Remove `AuthService`; use `LoginService` everywhere
-- [ ] `authInterceptor` (Bearer token, logout on 401)
-- [ ] Guards redirect to `/auth/login`; admin → `/admin`, user → `/portal`
-- [ ] Admin page loses its mock login form
-- [ ] Signup via `LoginService.signup`, password min. 8, errors in en/nl
+- [x] Remove `AuthService`; use `LoginService` everywhere
+- [x] `authInterceptor` (Bearer token, logout on 401)
+- [x] Guards redirect to `/auth/login`; admin → `/admin`, user → `/portal`
+- [x] Admin page loses its mock login form
+- [x] Signup via `LoginService.signup`, password min. 8, errors in en/nl
 
 ## Phase 3 — Commissions API
 
