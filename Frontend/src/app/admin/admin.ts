@@ -1,10 +1,16 @@
-import { Component, OnInit, effect, inject } from '@angular/core';
+import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Commission } from '../models/commission.model';
+import {
+  Commission,
+  CommissionStatus,
+  COMMISSION_STATUSES,
+  COMMISSION_STATUS_LABELS
+} from '../models/commission.model';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
 import { LoginService } from '../services/login.service';
+import { CommissionService } from '../services/commission.service';
 
 @Component({
   selector: 'app-admin',
@@ -18,19 +24,15 @@ export class AdminComponent implements OnInit {
   private themeService = inject(ThemeService);
   private langService = inject(LanguageService);
   private loginService = inject(LoginService);
+  private commissionService = inject(CommissionService);
 
-  statusFilter = 'all';
-  allCommissions: Commission[] = [];
-  filteredCommissions: Commission[] = [];
+  statusFilter: CommissionStatus | 'all' = 'all';
+  commissions = signal<Commission[]>([]);
+  loading = signal(true);
+  error = signal(false);
 
-  readonly STATUS_LABELS: Record<string, string> = {
-    received: 'Received',
-    in_progress: 'In progress',
-    awaiting_approval: 'Awaiting approval',
-    complete: 'Complete',
-    on_hold: 'On hold'
-  };
-  readonly ALL_STATUSES = Object.keys(this.STATUS_LABELS);
+  readonly ALL_STATUSES = COMMISSION_STATUSES;
+  statusLabels = computed(() => COMMISSION_STATUS_LABELS[this.langService.lang()]);
 
   constructor() {
     effect(() => {
@@ -52,30 +54,47 @@ export class AdminComponent implements OnInit {
     this.loginService.logout();
   }
 
-  // Mock data until the commissions API exists (roadmap phase 3).
-  private loadCommissions(): void {
-    this.allCommissions = [{
-      id: '1', client_name: 'Jane Doe', client_email: 'jane@example.com',
-      client_phone: '555-0199', piece_type: 'Custom Necklace',
-      description: 'Gold chain with a small pendant.', status: 'received',
-      created_at: new Date().toISOString()
-    }];
-    this.filterCommissions();
+  // The status filter is applied by the backend (?status=).
+  loadCommissions(): void {
+    this.loading.set(true);
+    this.error.set(false);
+    const status = this.statusFilter === 'all' ? undefined : this.statusFilter;
+    this.commissionService.getCommissions(status).subscribe({
+      next: commissions => {
+        this.commissions.set(commissions);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.error.set(true);
+        this.loading.set(false);
+      }
+    });
   }
 
-  filterCommissions(): void {
-    if (this.statusFilter === 'all') {
-      this.filteredCommissions = [...this.allCommissions];
-    } else {
-      this.filteredCommissions = this.allCommissions.filter(c => c.status === this.statusFilter);
-    }
+  updateCommissionStatus(commission: Commission, newStatus: CommissionStatus): void {
+    const previous = commission.status;
+    this.setStatus(commission._id, newStatus);
+    this.commissionService.updateStatus(commission._id, newStatus).subscribe({
+      next: () => {
+        // Drop the card when it no longer matches the active filter.
+        if (this.statusFilter !== 'all' && this.statusFilter !== newStatus) {
+          this.commissions.update(list => list.filter(c => c._id !== commission._id));
+        }
+      },
+      error: () => {
+        this.setStatus(commission._id, previous);
+        this.error.set(true);
+      }
+    });
   }
 
-  updateCommissionStatus(id: string, newStatus: string): void {
-    const commission = this.allCommissions.find(c => c.id === id);
-    if (commission) {
-      commission.status = newStatus;
-      this.filterCommissions();
-    }
+  formatDate(iso: string): string {
+    return new Date(iso).toLocaleDateString(this.langService.lang(), {
+      year: 'numeric', month: 'short', day: 'numeric'
+    });
+  }
+
+  private setStatus(id: string, status: CommissionStatus): void {
+    this.commissions.update(list => list.map(c => (c._id === id ? { ...c, status } : c)));
   }
 }

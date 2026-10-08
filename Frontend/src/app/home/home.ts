@@ -7,6 +7,8 @@ import { LanguageService } from '../services/language.service';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { RingTheme } from '../models/ringtheme.models';
 import { LoginService } from '../services/login.service';
+import { CommissionService } from '../services/commission.service';
+import { NewCommission } from '../models/commission.model';
 
 @Component({
   selector: 'app-home',
@@ -21,11 +23,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private langService = inject(LanguageService);
   private route = inject(ActivatedRoute);
   private loginService = inject(LoginService);
+  private commissionService = inject(CommissionService);
 
   // View State
   currentView: 'home' | 'commission' = 'home';
   isAuthenticated = this.loginService.isLoggedIn;
-  submitStatus = '';
+  submitStatus: '' | 'submit.sending' | 'submit.sent' | 'submit.loginRequired' | 'submit.failed' = '';
   
   // Element Refs
   @ViewChild('fxCanvas') fxCanvasRef!: ElementRef<HTMLDivElement>;
@@ -178,6 +181,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "section.commission": "The design",
       "section.timeline": "Timeline",
       "submit.button": "Send this design",
+      "submit.sending": "Sending your design…",
+      "submit.sent": "Sent! You can track its status in the client portal.",
+      "submit.loginRequired": "Please log in to submit a design.",
+      "submit.failed": "Sending failed. Check the fields and try again.",
+      "submit.portalLink": "Go to the portal",
       "direct.email": "Prefer to write it yourself? Email directly at "
     },
     nl: {
@@ -246,6 +254,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "section.commission": "Het ontwerp",
       "section.timeline": "Tijdlijn",
       "submit.button": "Verstuur dit ontwerp",
+      "submit.sending": "Je ontwerp wordt verstuurd…",
+      "submit.sent": "Verstuurd! Je kunt de status volgen in het klantenportaal.",
+      "submit.loginRequired": "Log in om een ontwerp te versturen.",
+      "submit.failed": "Versturen mislukt. Controleer de velden en probeer opnieuw.",
+      "submit.portalLink": "Naar het portaal",
       "direct.email": "Liever zelf schrijven? Mail rechtstreeks naar "
     }
   } as const;
@@ -260,6 +273,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if (this.isAuthenticated()) this.resetCommissionForm(); // prefill e-mail
     this.reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.hasFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     
@@ -341,21 +355,41 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onSubmitCommission(): void {
     if (!this.isAuthenticated()) {
-      this.submitStatus = 'Please log in to submit a design.';
+      this.submitStatus = 'submit.loginRequired';
       return;
     }
-    if (this.commissionForm.valid) {
-      this.commissionForm.disable();
-      this.submitStatus = 'Sending your design...';
-      
-      // Mock API call
-      setTimeout(() => {
-        this.submitStatus = 'Sent! You can track its status in the client portal.';
+    if (this.commissionForm.invalid) return;
+
+    this.commissionForm.disable();
+    this.submitStatus = 'submit.sending';
+    this.commissionService.createCommission(this.buildCommission()).subscribe({
+      next: () => {
+        this.submitStatus = 'submit.sent';
         this.commissionForm.enable();
-        this.commissionForm.reset();
+        this.resetCommissionForm();
         this.uploadedFiles = [];
-      }, 1500);
-    }
+      },
+      error: () => {
+        this.submitStatus = 'submit.failed';
+        this.commissionForm.enable();
+      }
+    });
+  }
+
+  // Optional fields left empty are omitted, so the backend validators skip them.
+  private buildCommission(): NewCommission {
+    const entries = Object.entries(this.commissionForm.getRawValue())
+      .map(([key, value]) => [key, typeof value === 'string' ? value.trim() : value])
+      .filter(([, value]) => value !== '' && value !== null);
+    return Object.fromEntries(entries) as NewCommission;
+  }
+
+  private resetCommissionForm(): void {
+    this.commissionForm.reset({
+      pieceType: 'Engagement ring',
+      metal: 'Yellow gold',
+      email: this.loginService.getEmail() ?? ''
+    });
   }
 
   // Compare Slider

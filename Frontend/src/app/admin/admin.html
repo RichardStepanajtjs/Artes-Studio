@@ -10,45 +10,59 @@
 
     <div class="filter-row">
       <label for="status-filter">Filter</label>
-      <select class="status-filter" id="status-filter" [(ngModel)]="statusFilter" (ngModelChange)="filterCommissions()">
+      <select class="status-filter" id="status-filter" [(ngModel)]="statusFilter" (ngModelChange)="loadCommissions()">
         <option value="all">All statuses</option>
         @for (status of ALL_STATUSES; track status) {
-          <option [value]="status">{{ STATUS_LABELS[status] }}</option>
+          <option [value]="status">{{ statusLabels()[status] }}</option>
         }
       </select>
     </div>
 
+    @if (error()) {
+      <p class="empty-state">Something went wrong talking to the server. Please try again.</p>
+    }
+
     <div class="commission-list">
-      @for (commission of filteredCommissions; track commission.id) {
-        <div class="commission-card">
-          <div class="commission-top">
-            <div>
-              <p class="commission-name">{{ commission.piece_type || 'Custom piece' }}</p>
-              <p class="commission-client">
-                {{ commission.client_name }} 
-                @if (commission.studio_name) { <span>· {{ commission.studio_name }}</span> }
-              </p>
+      @if (loading()) {
+        <p class="empty-state">Loading commissions…</p>
+      } @else {
+        @for (commission of commissions(); track commission._id) {
+          <div class="commission-card">
+            <div class="commission-top">
+              <div>
+                <p class="commission-name">{{ commission.pieceType || 'Custom piece' }}</p>
+                <p class="commission-client">
+                  {{ commission.name }}
+                  @if (commission.studio) { <span>· {{ commission.studio }}</span> }
+                </p>
+              </div>
+              <select
+                class="status-select"
+                [ngClass]="'status-' + commission.status"
+                [ngModel]="commission.status"
+                (ngModelChange)="updateCommissionStatus(commission, $event)">
+                @for (status of ALL_STATUSES; track status) {
+                  <option [value]="status">{{ statusLabels()[status] }}</option>
+                }
+              </select>
             </div>
-            <select 
-              class="status-select" 
-              [ngClass]="'status-' + commission.status"
-              [ngModel]="commission.status"
-              (ngModelChange)="updateCommissionStatus(commission.id, $event)">
-              @for (status of ALL_STATUSES; track status) {
-                <option [value]="status">{{ STATUS_LABELS[status] }}</option>
-              }
-            </select>
+            <dl class="commission-details">
+              <dt>Submitted</dt><dd>{{ formatDate(commission.createdAt) }}</dd>
+              <dt>Email</dt><dd><a [href]="'mailto:' + commission.email">{{ commission.email }}</a></dd>
+              <dt>Phone</dt><dd>{{ commission.phone }}</dd>
+              @if (commission.vat) { <dt>VAT</dt><dd>{{ commission.vat }}</dd> }
+              @if (commission.metal) { <dt>Metal</dt><dd>{{ commission.metal }}</dd> }
+              @if (commission.size) { <dt>Size</dt><dd>{{ commission.size }}</dd> }
+              @if (commission.centerStone) { <dt>Center stone</dt><dd>{{ commission.centerStone }}</dd> }
+              @if (commission.accentStones) { <dt>Accent stones</dt><dd>{{ commission.accentStones }}</dd> }
+              @if (commission.deadline) { <dt>Needed by</dt><dd>{{ formatDate(commission.deadline) }}</dd> }
+              <p class="commission-desc">{{ commission.description }}</p>
+              @if (commission.notes) { <p class="commission-desc">{{ commission.notes }}</p> }
+            </dl>
           </div>
-          <dl class="commission-details">
-            <dt>Email</dt><dd>{{ commission.client_email }}</dd>
-            <dt>Phone</dt><dd>{{ commission.client_phone }}</dd>
-            @if (commission.metal) { <dt>Metal</dt><dd>{{ commission.metal }}</dd> }
-            @if (commission.deadline) { <dt>Needed by</dt><dd>{{ commission.deadline }}</dd> }
-            <p class="commission-desc">{{ commission.description }}</p>
-          </dl>
-        </div>
-      } @empty {
-        <p class="empty-state">No commissions match this status.</p>
+        } @empty {
+          <p class="empty-state">No commissions match this status.</p>
+        }
       }
     </div>
   </div>
