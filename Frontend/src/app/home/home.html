@@ -254,7 +254,7 @@
       <h1>{{ t()['commission.title'] }}</h1>
       <p class="intro">{{ t()['commission.intro'] }}</p>
 
-      @if (!isAuthenticated) {
+      @if (!isAuthenticated()) {
         <div class="commission-intro" style="margin-top: 24px;">
           <p class="intro">{{ t()['auth.gateMessage'] }}
             <a routerLink="/auth/login" style="color:var(--gold-ink);">{{ t()['auth.gateLink'] }}</a>.
@@ -262,7 +262,7 @@
         </div>
       }
 
-      @if (isAuthenticated) {
+      @if (isAuthenticated()) {
         <form [formGroup]="commissionForm" (ngSubmit)="onSubmitCommission()">
           <fieldset>
             <p class="section-title">{{ t()['section.contact'] }}</p>

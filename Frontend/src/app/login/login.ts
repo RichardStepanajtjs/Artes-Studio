@@ -1,11 +1,11 @@
 import { Component, inject, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
 import { LoginService } from '../services/login.service';
-import { UserService } from '../services/user.service';
 
 @Component({
   selector: 'app-login',
@@ -18,7 +18,6 @@ export class LoginComponent {
   private themeService = inject(ThemeService);
   private langService = inject(LanguageService);
   private loginService = inject(LoginService);
-  private userService = inject(UserService);
   private router = inject(Router);
 
   // View State
@@ -38,11 +37,15 @@ export class LoginComponent {
 
   signupForm = new FormGroup({
     email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', [Validators.required, Validators.minLength(6)])
+    password: new FormControl('', [
+      Validators.required, Validators.minLength(8), Validators.maxLength(72)
+    ])
   });
 
   recoveryForm = new FormGroup({
-    password: new FormControl('', [Validators.required, Validators.minLength(6)])
+    password: new FormControl('', [
+      Validators.required, Validators.minLength(8), Validators.maxLength(72)
+    ])
   });
 
   private readonly PT = {
@@ -60,7 +63,19 @@ export class LoginComponent {
       "portal.recoveryIntro": "Choose a new password for your account.",
       "portal.newPassword": "New password",
       "portal.setPassword": "Set new password",
-      "portal.checkEmail": "Check your email for a password reset link."
+      "portal.checkEmail": "Check your email for a password reset link.",
+      "portal.show": "Show",
+      "portal.hide": "Hide",
+      "error.loginFailed": "Login failed. Please verify your email and password.",
+      "error.loginInvalid": "Please enter a valid email and password.",
+      "error.tooManyAttempts": "Too many attempts. Please wait a minute and try again.",
+      "error.server": "Something went wrong. Please try again later.",
+      "error.emailTaken": "This email is already registered. Log in instead.",
+      "error.signupInvalid": "Please provide a valid email and a password of 8 to 72 characters.",
+      "error.forgotNeedsEmail": "Enter your email above first, then tap \"Forgot password?\" again.",
+      "error.passwordLength": "Password must be 8 to 72 characters.",
+      "success.accountCreated": "Account created. You can now log in.",
+      "success.passwordUpdated": "Password updated. Taking you to your dashboard…"
     },
     nl: {
       "portal.eyebrow": "Klantenportaal",
@@ -76,7 +91,19 @@ export class LoginComponent {
       "portal.recoveryIntro": "Kies een nieuw wachtwoord voor je account.",
       "portal.newPassword": "Nieuw wachtwoord",
       "portal.setPassword": "Wachtwoord instellen",
-      "portal.checkEmail": "Controleer je e-mail voor een wachtwoordherstel link."
+      "portal.checkEmail": "Controleer je e-mail voor een wachtwoordherstel link.",
+      "portal.show": "Toon",
+      "portal.hide": "Verberg",
+      "error.loginFailed": "Inloggen mislukt. Controleer je e-mailadres en wachtwoord.",
+      "error.loginInvalid": "Vul een geldig e-mailadres en wachtwoord in.",
+      "error.tooManyAttempts": "Te veel pogingen. Wacht een minuut en probeer opnieuw.",
+      "error.server": "Er ging iets mis. Probeer het later opnieuw.",
+      "error.emailTaken": "Dit e-mailadres is al geregistreerd. Log in.",
+      "error.signupInvalid": "Vul een geldig e-mailadres en een wachtwoord van 8 tot 72 tekens in.",
+      "error.forgotNeedsEmail": "Vul eerst hierboven je e-mailadres in en tik dan opnieuw op \"Wachtwoord vergeten?\".",
+      "error.passwordLength": "Het wachtwoord moet 8 tot 72 tekens lang zijn.",
+      "success.accountCreated": "Account aangemaakt. Je kunt nu inloggen.",
+      "success.passwordUpdated": "Wachtwoord gewijzigd. Je wordt doorgestuurd naar je overzicht…"
     }
   } as const;
 
@@ -117,14 +144,12 @@ export class LoginComponent {
       const password = this.loginForm.value.password!;
 
       this.loginService.login(email, password).subscribe({
-        next: () => {
-        },
-        error: () => {
-          this.authError = 'Login failed. Please verify your email and password.';
+        error: (err: HttpErrorResponse) => {
+          this.authError = this.errorMessage(err, 'error.loginFailed');
         }
       });
     } else {
-      this.authError = 'Please enter a valid email and password.';
+      this.authError = this.t()['error.loginInvalid'];
     }
   }
 
@@ -134,18 +159,21 @@ export class LoginComponent {
       const email = this.signupForm.value.email!;
       const password = this.signupForm.value.password!;
 
-      this.userService.addUser({ email, password, role: 'user' } as any).subscribe({
+      this.loginService.signup(email, password).subscribe({
         next: () => {
-          this.authSuccess = 'Account created. You can now log in.';
           this.signupForm.reset();
           this.switchTab('login');
+          this.loginForm.patchValue({ email });
+          this.authSuccess = this.t()['success.accountCreated'];
         },
-        error: (err) => {
-          this.authError = 'Registration failed. This email might already be in use.';
+        error: (err: HttpErrorResponse) => {
+          this.authError = err.status === 409
+            ? this.t()['error.emailTaken']
+            : this.errorMessage(err, 'error.signupInvalid');
         }
       });
     } else {
-      this.authError = 'Please provide a valid email and a password of at least 6 characters.';
+      this.authError = this.t()['error.signupInvalid'];
     }
   }
 
@@ -153,23 +181,32 @@ export class LoginComponent {
     this.clearMessages();
     const email = this.loginForm.get('email')?.value;
     if (!email) {
-      this.authError = 'Enter your email above first, then tap "Forgot password?" again.';
+      this.authError = this.t()['error.forgotNeedsEmail'];
       return;
     }
-    // Still mocked for now until you have a password reset endpoint
+    // Mocked until the password reset endpoint exists (roadmap phase 5)
     this.authSuccess = this.t()['portal.checkEmail'];
   }
 
   onRecoverPassword(): void {
     this.clearMessages();
     if (this.recoveryForm.valid) {
-      this.authSuccess = 'Password updated. Taking you to your dashboard…';
+      this.authSuccess = this.t()['success.passwordUpdated'];
       setTimeout(() => {
         this.isRecoveryMode = false;
-        this.router.navigate(['/home']); 
+        this.router.navigate(['/']);
       }, 1500);
     } else {
-      this.authError = 'Password must be at least 6 characters.';
+      this.authError = this.t()['error.passwordLength'];
     }
+  }
+
+  private errorMessage(
+    err: HttpErrorResponse,
+    fallback: 'error.loginFailed' | 'error.signupInvalid'
+  ): string {
+    if (err.status === 429) return this.t()['error.tooManyAttempts'];
+    if (err.status === 0 || err.status >= 500) return this.t()['error.server'];
+    return this.t()[fallback];
   }
 }

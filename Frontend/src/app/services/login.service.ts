@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, Injector, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import { tap } from 'rxjs/internal/operators/tap';
+import { tap } from 'rxjs';
 import { LoginResponse } from '../models/login-response.model';
+import { User } from '../models/user.model';
 
-// JWT implemented 
+// Reads the JWT claims for the UI only; the backend verifies the signature.
 function decodeJwtPayload(token: string): Record<string, any> | null {
   try {
     const parts = token.split('.');
@@ -35,13 +36,14 @@ export class LoginService {
       const payload = decodeJwtPayload(token);
       if (payload) {
         this.isLoggedIn.set(true);
-        this.isAdmin.set((payload['role'] ?? payload['roles']?.[0] ?? '') === 'admin');
+        this.isAdmin.set(payload['role'] === 'admin');
       } else {
         sessionStorage.removeItem('token');
       }
     }
   }
 
+  // Resolved lazily: the interceptor injects this service while the Router is being created.
   private get router(): Router {
     return this.injector.get(Router);
   }
@@ -50,18 +52,9 @@ export class LoginService {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, { email, password }).pipe(
       tap(response => {
         sessionStorage.setItem('token', response.token);
-
-        const payload = decodeJwtPayload(response.token);
-        const role = payload?.['role'] ?? payload?.['roles']?.[0] ?? response.data.role;
-
         this.isLoggedIn.set(true);
-        this.isAdmin.set(role === 'admin');
-
-        if (this.isAdmin()) {
-          this.router.navigate(['/dashboard']);
-        } else {
-          this.router.navigate(['/home']);
-        }
+        this.isAdmin.set(response.data.role === 'admin');
+        this.router.navigate([this.isAdmin() ? '/admin' : '/portal']);
       })
     );
   }
@@ -74,10 +67,7 @@ export class LoginService {
   }
 
   getRol(): string | null {
-    const token = sessionStorage.getItem('token');
-    if (!token) return null;
-    const payload = decodeJwtPayload(token);
-    return payload?.['role'] ?? payload?.['roles']?.[0] ?? null;
+    return this.getPayload()?.['role'] ?? null;
   }
 
   getToken(): string | null {
@@ -85,17 +75,11 @@ export class LoginService {
   }
 
   getEmail(): string | null {
-    const token = sessionStorage.getItem('token');
-    if (!token) return null;
-    const payload = decodeJwtPayload(token);
-    return payload?.['email'] ?? payload?.['sub'] ?? null;
+    return this.getPayload()?.['email'] ?? null;
   }
 
-  getUserId(): number | null {
-    const token = sessionStorage.getItem('token');
-    if (!token) return null;
-    const payload = decodeJwtPayload(token);
-    return payload?.['id'] ?? null;
+  getUserId(): string | null {
+    return this.getPayload()?.['sub'] ?? null;
   }
 
   getLogginStatus() {
@@ -103,7 +87,7 @@ export class LoginService {
   }
 
   signup(email: string, password: string) {
-    return this.http.post(`${this.apiUrl}/signup`, { email, password });
+    return this.http.post<User>(`${this.apiUrl}/signup`, { email, password });
   }
 
   requestPasswordReset(email: string) {
@@ -112,5 +96,10 @@ export class LoginService {
 
   recoverPassword(password: string, token: string) {
     return this.http.post(`${this.apiUrl}/set-new-password`, { password, token });
+  }
+
+  private getPayload(): Record<string, any> | null {
+    const token = sessionStorage.getItem('token');
+    return token ? decodeJwtPayload(token) : null;
   }
 }

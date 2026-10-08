@@ -1,27 +1,23 @@
 import { Component, OnInit, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormGroup, FormControl, Validators, FormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { Commission } from '../models/commission.model';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
-import { NavComponent } from '../nav/nav';
-import { RouterLink } from '@angular/router';
+import { LoginService } from '../services/login.service';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink], 
+  imports: [CommonModule, FormsModule],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
 export class AdminComponent implements OnInit {
-  // Inject the services using the inject() function
+  // Access is enforced by adminGuard (route) and the backend (API).
   private themeService = inject(ThemeService);
   private langService = inject(LanguageService);
-
-  isAuthenticated = false;
-  loginError = '';
-  passwordVisible = false;
+  private loginService = inject(LoginService);
 
   statusFilter = 'all';
   allCommissions: Commission[] = [];
@@ -36,17 +32,12 @@ export class AdminComponent implements OnInit {
   };
   readonly ALL_STATUSES = Object.keys(this.STATUS_LABELS);
 
-  form = new FormGroup({
-    email: new FormControl('', [Validators.required, Validators.email]),
-    password: new FormControl('', Validators.required)
-  });
-
   constructor() {
     effect(() => {
       const theme = this.themeService.theme();
       const lang = this.langService.lang();
       const qs = `?theme=${theme}&lang=${lang}`;
-      
+
       try {
         history.replaceState(null, '', window.location.pathname + qs + window.location.hash);
       } catch (e) {}
@@ -54,37 +45,14 @@ export class AdminComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.checkSession();
-  }
-
-  togglePasswordVisibility(): void {
-    this.passwordVisible = !this.passwordVisible;
-  }
-  
-  onSubmit(): void {
-    this.loginError = '';
-    if (this.form.valid) {
-      this.isAuthenticated = true;
-      this.loadCommissions();
-    } else {
-      this.loginError = 'Please enter a valid email and password.';
-    }
+    this.loadCommissions();
   }
 
   logout(): void {
-    this.isAuthenticated = false;
-    this.form.reset();
-    this.allCommissions = [];
-    this.filteredCommissions = [];
+    this.loginService.logout();
   }
 
-  private checkSession(): void {
-    this.isAuthenticated = false; 
-    if (this.isAuthenticated) {
-      this.loadCommissions();
-    }
-  }
-
+  // Mock data until the commissions API exists (roadmap phase 3).
   private loadCommissions(): void {
     this.allCommissions = [{
       id: '1', client_name: 'Jane Doe', client_email: 'jane@example.com',

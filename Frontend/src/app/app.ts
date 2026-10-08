@@ -1,8 +1,8 @@
 import { Component, signal, inject, computed } from '@angular/core';
-import { RouterOutlet, Router } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
 import { NavComponent } from './nav/nav';
 import { LanguageService } from './services/language.service';
-import { AuthService } from './services/auth.service';
+import { LoginService } from './services/login.service';
 
 @Component({
   selector: 'app-root',
@@ -15,10 +15,9 @@ import { AuthService } from './services/auth.service';
 export class App {
   protected readonly title = signal('artes-studio');
   private langService = inject(LanguageService);
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  private loginService = inject(LoginService);
 
-  isAuthenticated = computed(() => this.authService.isAuthenticated());
+  isAuthenticated = computed(() => this.loginService.isLoggedIn());
 
   private readonly PT = {
     en: { "nav.back": "← Back to site" },
@@ -28,7 +27,6 @@ export class App {
   t = computed(() => this.PT[this.langService.lang()]);
 
   logout(): void {
-    this.authService.logout();
-    this.router.navigate(['/']);
+    this.loginService.logout();
   }
 }

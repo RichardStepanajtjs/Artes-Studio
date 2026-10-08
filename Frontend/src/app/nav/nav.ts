@@ -25,11 +25,13 @@ export class NavComponent {
   private readonly PT = {
     en: {
       "nav.startCommission": "Start design",
-      "nav.pricing": "Pricing"
+      "nav.pricing": "Pricing",
+      "nav.logout": "Log out"
     },
     nl: {
       "nav.startCommission": "Start ontwerp",
-      "nav.pricing": "Tarieven"
+      "nav.pricing": "Tarieven",
+      "nav.logout": "Uitloggen"
     }
   } as const;
 
