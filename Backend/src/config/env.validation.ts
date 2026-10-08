@@ -5,6 +5,7 @@ export interface EnvironmentVariables {
   JWT_EXPIRES_IN: string;
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD?: string;
+  UPLOAD_DIR: string;
 }
 
 // Fails fast at startup when required configuration is missing or unsafe.
@@ -47,6 +48,9 @@ export function validateEnv(
     errors.push('ADMIN_PASSWORD must be between 12 and 72 characters long');
   }
 
+  // Reference files are stored here; a Docker volume in production.
+  const uploadDir = (config.UPLOAD_DIR as string | undefined) || 'uploads';
+
   if (errors.length > 0) {
     throw new Error(
       `Invalid environment configuration:\n- ${errors.join('\n- ')}`,
@@ -61,5 +65,6 @@ export function validateEnv(
     JWT_EXPIRES_IN: jwtExpiresIn,
     ADMIN_EMAIL: adminEmail,
     ADMIN_PASSWORD: adminPassword,
+    UPLOAD_DIR: uploadDir,
   };
 }

@@ -1,5 +1,10 @@
-import { NotFoundException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { getModelToken } from '@nestjs/mongoose';
+import { existsSync } from 'node:fs';
+import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
 import { AuthUser } from '../auth/auth-user.interface.js';
@@ -31,6 +36,37 @@ const commission = {
 
 const exec = (result: unknown) => ({ exec: vi.fn().mockResolvedValue(result) });
 
+const PNG_HEADER = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]);
+let uploadDir: string;
+
+beforeAll(async () => {
+  uploadDir = await mkdtemp(path.join(tmpdir(), 'artes-uploads-'));
+});
+
+afterAll(async () => {
+  await rm(uploadDir, { recursive: true, force: true });
+});
+
+// Writes a file the way multer would and returns its multer description.
+async function uploaded(
+  originalname: string,
+  mimetype: string,
+  content: Buffer,
+) {
+  const filename = Math.random().toString(16).slice(2);
+  const filePath = path.join(uploadDir, filename);
+  await writeFile(filePath, content);
+  return {
+    originalname,
+    mimetype,
+    size: content.length,
+    path: filePath,
+    filename,
+  };
+}
+
 describe('CommissionsService', () => {
   let service: CommissionsService;
   let model: Record<string, any>;
@@ -49,6 +85,7 @@ describe('CommissionsService', () => {
       providers: [
         CommissionsService,
         { provide: getModelToken(Commission.name), useValue: model },
+        { provide: ConfigService, useValue: { get: () => uploadDir } },
       ],
     }).compile();
 
@@ -125,5 +162,116 @@ describe('CommissionsService', () => {
     await expect(service.remove(commissionId)).rejects.toBeInstanceOf(
       NotFoundException,
     );
+  });
+
+  describe('reference files', () => {
+    let doc: Record<string, any>;
+
+    beforeEach(() => {
+      doc = {
+        ...commission,
+        referenceFiles: [],
+        save: vi.fn(async function (this: unknown) {
+          return this;
+        }),
+      };
+      model.findById.mockReturnValue(exec(doc));
+    });
+
+    it('stores metadata for valid files', async () => {
+      const file = await uploaded('sketch.png', 'image/png', PNG_HEADER);
+
+      await service.addFiles(commissionId, owner, [file]);
+
+      expect(doc.referenceFiles).toEqual([
+        {
+          originalName: 'sketch.png',
+          storedName: file.filename,
+          mimeType: 'image/png',
+          size: PNG_HEADER.length,
+        },
+      ]);
+      expect(existsSync(file.path)).toBe(true);
+    });
+
+    it('rejects a file whose content does not match its extension and deletes it', async () => {
+      const file = await uploaded(
+        'photo.png',
+        'image/png',
+        Buffer.from('MZ not a png'),
+      );
+
+      await expect(
+        service.addFiles(commissionId, owner, [file]),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      expect(existsSync(file.path)).toBe(false);
+      expect(doc.save).not.toHaveBeenCalled();
+    });
+
+    it("deletes uploads to someone else's commission and responds 404", async () => {
+      const file = await uploaded('sketch.png', 'image/png', PNG_HEADER);
+
+      await expect(
+        service.addFiles(commissionId, otherUser, [file]),
+      ).rejects.toBeInstanceOf(NotFoundException);
+      expect(existsSync(file.path)).toBe(false);
+    });
+
+    it('enforces the per-commission file limit', async () => {
+      doc.referenceFiles = Array.from({ length: 20 }, () => ({}));
+      const file = await uploaded('sketch.png', 'image/png', PNG_HEADER);
+
+      await expect(
+        service.addFiles(commissionId, owner, [file]),
+      ).rejects.toThrow(/at most 20/);
+      expect(existsSync(file.path)).toBe(false);
+    });
+
+    it('returns 404 for an unknown file id', async () => {
+      await expect(
+        service.getFile(commissionId, new Types.ObjectId().toString(), owner),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+
+    it('streams a stored file to an admin', async () => {
+      const file = await uploaded('sketch.png', 'image/png', PNG_HEADER);
+      const fileId = new Types.ObjectId();
+      doc.referenceFiles = [
+        {
+          _id: fileId,
+          originalName: 'sketch.png',
+          storedName: file.filename,
+          mimeType: 'image/png',
+          size: 8,
+        },
+      ];
+
+      const result = await service.getFile(
+        commissionId,
+        fileId.toString(),
+        admin,
+      );
+
+      expect(result.file.originalName).toBe('sketch.png');
+      result.stream.destroy();
+    });
+
+    it('deletes the files from disk when the commission is removed', async () => {
+      const file = await uploaded(
+        'model.stl',
+        'model/stl',
+        Buffer.from('solid ring'),
+      );
+      model.findByIdAndDelete.mockReturnValue(
+        exec({
+          ...commission,
+          referenceFiles: [{ storedName: file.filename }],
+        }),
+      );
+
+      await service.remove(commissionId);
+
+      expect(existsSync(file.path)).toBe(false);
+    });
   });
 });

@@ -1,19 +1,44 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectModel } from '@nestjs/mongoose';
+import { createReadStream, ReadStream } from 'node:fs';
+import { stat, unlink } from 'node:fs/promises';
+import path from 'node:path';
 import { isValidObjectId, Model } from 'mongoose';
 import { AuthUser } from '../auth/auth-user.interface.js';
+import { EnvironmentVariables } from '../config/env.validation.js';
 import { CreateCommissionDto } from './dto/create-commission.dto.js';
+import {
+  cleanFileName,
+  hasValidSignature,
+  MAX_FILES_PER_COMMISSION,
+  UploadedReferenceFile,
+} from './reference-files.js';
 import {
   Commission,
   CommissionDocument,
   CommissionStatus,
+  ReferenceFile,
 } from './schemas/commissions.schema.js';
+
+type StoredReferenceFile = ReferenceFile & { _id: { toString(): string } };
 
 @Injectable()
 export class CommissionsService {
+  private readonly logger = new Logger(CommissionsService.name);
+  private readonly uploadDir: string;
+
   constructor(
     @InjectModel(Commission.name) private readonly model: Model<Commission>,
-  ) {}
+    config: ConfigService<EnvironmentVariables, true>,
+  ) {
+    this.uploadDir = config.get('UPLOAD_DIR', { infer: true });
+  }
 
   create(
     dto: CreateCommissionDto,
@@ -72,6 +97,92 @@ export class CommissionsService {
       : null;
     if (!commission) {
       throw new NotFoundException('Commission not found');
+    }
+    await this.deleteFromDisk(
+      commission.referenceFiles.map((file) => this.diskPath(file.storedName)),
+    );
+  }
+
+  // Multer has already written the files to disk; they are removed again when
+  // anything below fails, so rejected uploads never stay behind.
+  async addFiles(
+    id: string,
+    user: AuthUser,
+    files: UploadedReferenceFile[],
+  ): Promise<CommissionDocument> {
+    try {
+      if (!files?.length) {
+        throw new BadRequestException('No files uploaded');
+      }
+      const commission = await this.findOne(id, user);
+      if (
+        commission.referenceFiles.length + files.length >
+        MAX_FILES_PER_COMMISSION
+      ) {
+        throw new BadRequestException(
+          `A commission can have at most ${MAX_FILES_PER_COMMISSION} files`,
+        );
+      }
+      for (const file of files) {
+        if (!(await hasValidSignature(file.path, file.originalname))) {
+          throw new BadRequestException(
+            `${cleanFileName(file.originalname)} does not match its file type`,
+          );
+        }
+      }
+
+      commission.referenceFiles.push(
+        ...files.map((file) => ({
+          originalName: cleanFileName(file.originalname),
+          storedName: file.filename,
+          mimeType: file.mimetype,
+          size: file.size,
+        })),
+      );
+      return await commission.save();
+    } catch (error) {
+      await this.deleteFromDisk((files ?? []).map((file) => file.path));
+      throw error;
+    }
+  }
+
+  async getFile(
+    id: string,
+    fileId: string,
+    user: AuthUser,
+  ): Promise<{ file: ReferenceFile; stream: ReadStream }> {
+    const commission = await this.findOne(id, user);
+    const file = (commission.referenceFiles as StoredReferenceFile[]).find(
+      (f) => f._id.toString() === fileId,
+    );
+    if (!file) {
+      throw new NotFoundException('File not found');
+    }
+
+    const filePath = this.diskPath(file.storedName);
+    try {
+      await stat(filePath);
+    } catch {
+      this.logger.error(`Reference file missing on disk: ${filePath}`);
+      throw new NotFoundException('File not found');
+    }
+    return { file, stream: createReadStream(filePath) };
+  }
+
+  // basename() guards against path traversal, even though storedName is ours.
+  private diskPath(storedName: string): string {
+    return path.join(this.uploadDir, path.basename(storedName));
+  }
+
+  private async deleteFromDisk(paths: string[]): Promise<void> {
+    for (const filePath of paths) {
+      try {
+        await unlink(filePath);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+          this.logger.warn(`Could not delete ${filePath}: ${String(error)}`);
+        }
+      }
     }
   }
 }

@@ -32,16 +32,29 @@ export const COMMISSION_STATUSES = [
 ] as const;
 export type CommissionStatus = (typeof COMMISSION_STATUSES)[number];
 
-@Schema()
+// Metadata of an uploaded file; the file itself lives in UPLOAD_DIR/storedName.
+@Schema({
+  timestamps: { createdAt: true, updatedAt: false },
+  toJSON: {
+    // storedName stays server-side; downloads go through the API by _id.
+    transform: (_doc, ret: Record<string, unknown>) => {
+      delete ret.storedName;
+      return ret;
+    },
+  },
+})
 export class ReferenceFile {
-  @Prop()
-  fileName: string;
+  @Prop({ required: true })
+  originalName: string;
 
-  @Prop()
-  fileUrl: string;
+  @Prop({ required: true })
+  storedName: string;
 
-  @Prop()
-  fileSize: number;
+  @Prop({ required: true })
+  mimeType: string;
+
+  @Prop({ required: true })
+  size: number;
 }
 const ReferenceFileSchema = SchemaFactory.createForClass(ReferenceFile);
 
@@ -91,7 +104,7 @@ export class Commission {
   @Prop({ required: true })
   description: string;
 
-  // Filled by the upload endpoint (roadmap phase 4), never by the client.
+  // Filled by POST /commissions/:id/files, never by the create request.
   @Prop({ type: [ReferenceFileSchema], default: [] })
   referenceFiles: ReferenceFile[];
 
