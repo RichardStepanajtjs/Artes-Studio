@@ -1,4 +1,4 @@
 import { Controller } from '@nestjs/common';
 
-@Controller('comissions')
+@Controller('commissions')
 export class CommissionsController {}
