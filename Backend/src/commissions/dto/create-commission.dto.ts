@@ -1,5 +1,14 @@
-import { IsEmail, IsNotEmpty, IsString, IsOptional, 
-         IsIn, IsArray, ValidateNested, IsDateString, IsNumber } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  IsOptional,
+  IsIn,
+  IsArray,
+  ValidateNested,
+  IsDateString,
+  IsNumber,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 class ReferenceFileDto {
@@ -39,14 +48,26 @@ export class CreateCommissionDto {
 
   @IsString()
   @IsOptional()
-  @IsIn(['Engagement ring','Wedding band','Pendant',
-         'Earrings','Bracelet','Custom / other'])
+  @IsIn([
+    'Engagement ring',
+    'Wedding band',
+    'Pendant',
+    'Earrings',
+    'Bracelet',
+    'Custom / other',
+  ])
   pieceType?: string;
 
   @IsString()
   @IsOptional()
-  @IsIn(['Yellow gold','White gold','Rose gold',
-         'Platinum','Silver','Not sure yet'])
+  @IsIn([
+    'Yellow gold',
+    'White gold',
+    'Rose gold',
+    'Platinum',
+    'Silver',
+    'Not sure yet',
+  ])
   metal?: string;
 
   @IsString()

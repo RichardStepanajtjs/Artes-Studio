@@ -7,10 +7,10 @@ import { Commission, CommissionSchema } from './schemas/commissions.schema.js';
 @Module({
   imports: [
     MongooseModule.forFeature([
-      {name: Commission.name, schema: CommissionSchema}
-    ])
+      { name: Commission.name, schema: CommissionSchema },
+    ]),
   ],
   controllers: [CommissionsController],
-  providers: [CommissionsService]
+  providers: [CommissionsService],
 })
 export class CommissionModule {}
