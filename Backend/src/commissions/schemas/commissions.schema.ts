@@ -5,13 +5,13 @@ export type CommissionDocument = HydratedDocument<Commission>;
 
 @Schema()
 export class ReferenceFile {
-  @Prop() 
+  @Prop()
   fileName: string;
 
-  @Prop() 
+  @Prop()
   fileUrl: string;
 
-  @Prop() 
+  @Prop()
   fileSize: number;
 }
 const ReferenceFileSchema = SchemaFactory.createForClass(ReferenceFile);
@@ -41,8 +41,8 @@ export class Commission {
       'Pendant',
       'Earrings',
       'Bracelet',
-      'Custom / other'
-    ]
+      'Custom / other',
+    ],
   })
   pieceType: string;
 
@@ -54,8 +54,8 @@ export class Commission {
       'Rose gold',
       'Platinum',
       'Silver',
-      'Not sure yet'
-    ]
+      'Not sure yet',
+    ],
   })
   metal: string;
 
