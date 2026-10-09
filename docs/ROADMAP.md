@@ -9,7 +9,7 @@ Phase details live in the sections below; update them when plans change.
 - [x] **Phase 1 — Backend foundation** (`fix/backend-foundation`)
 - [x] **Phase 2 — Authentication** (`feature/auth`)
 - [x] **Phase 3 — Commissions API** (`feature/commissions-api`)
-- [ ] **Phase 4 — Reference file uploads** (`feature/reference-uploads`)
+- [x] **Phase 4 — Reference file uploads** (`feature/reference-uploads`)
 - [ ] **Phase 5 — E-mail** (`feature/email`)
 - [ ] **Phase 6 — Production deployment** (`chore/production-deploy`)
 - [ ] **Phase 7 — Finishing** (`chore/finish`)
@@ -65,11 +65,11 @@ Frontend
 
 ## Phase 5 — E-mail
 
-- [ ] `MailModule` (nodemailer, SMTP from env); failures are logged, never fail the request
-- [ ] Password reset: `POST /users/reset-password`, `POST /users/set-new-password` (hashed token, 1 h expiry)
-- [ ] Notify admin on new commission, client on status change (en + nl in one mail)
-- [ ] Mailpit service in local `docker-compose.yml`
-- [ ] Frontend recovery mode reads `?reset=<token>`
+- [x] `MailModule` (nodemailer, SMTP from env); failures are logged, never fail the request
+- [x] Password reset: `POST /users/reset-password`, `POST /users/set-new-password` (hashed token, 1 h expiry)
+- [x] Notify admin on new commission, client on status change (en + nl in one mail)
+- [x] Mailpit service in local `docker-compose.yml`
+- [x] Frontend recovery mode reads `?reset=<token>`
 
 ## Phase 6 — Production deployment
 
