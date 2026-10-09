@@ -2,7 +2,6 @@ import { Component, inject, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Router } from '@angular/router';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
 import { LoginService } from '../services/login.service';
@@ -18,11 +17,12 @@ export class LoginComponent {
   private themeService = inject(ThemeService);
   private langService = inject(LanguageService);
   private loginService = inject(LoginService);
-  private router = inject(Router);
 
   // View State
   activeTab: 'login' | 'signup' = 'login';
-  isRecoveryMode = false;
+  // Read before the constructor effect rewrites the query string.
+  private resetToken = new URLSearchParams(window.location.search).get('reset');
+  isRecoveryMode = Boolean(this.resetToken);
   passwordVisible = false;
   
   // Messages
@@ -74,8 +74,9 @@ export class LoginComponent {
       "error.signupInvalid": "Please provide a valid email and a password of 8 to 72 characters.",
       "error.forgotNeedsEmail": "Enter your email above first, then tap \"Forgot password?\" again.",
       "error.passwordLength": "Password must be 8 to 72 characters.",
+      "error.resetInvalid": "This reset link is invalid or has expired. Request a new one.",
       "success.accountCreated": "Account created. You can now log in.",
-      "success.passwordUpdated": "Password updated. Taking you to your dashboard…"
+      "success.passwordUpdated": "Password updated. You can now log in."
     },
     nl: {
       "portal.eyebrow": "Klantenportaal",
@@ -102,8 +103,9 @@ export class LoginComponent {
       "error.signupInvalid": "Vul een geldig e-mailadres en een wachtwoord van 8 tot 72 tekens in.",
       "error.forgotNeedsEmail": "Vul eerst hierboven je e-mailadres in en tik dan opnieuw op \"Wachtwoord vergeten?\".",
       "error.passwordLength": "Het wachtwoord moet 8 tot 72 tekens lang zijn.",
+      "error.resetInvalid": "Deze herstellink is ongeldig of verlopen. Vraag een nieuwe aan.",
       "success.accountCreated": "Account aangemaakt. Je kunt nu inloggen.",
-      "success.passwordUpdated": "Wachtwoord gewijzigd. Je wordt doorgestuurd naar je overzicht…"
+      "success.passwordUpdated": "Wachtwoord gewijzigd. Je kunt nu inloggen."
     }
   } as const;
 
@@ -179,31 +181,62 @@ export class LoginComponent {
 
   onForgotPassword(): void {
     this.clearMessages();
-    const email = this.loginForm.get('email')?.value;
-    if (!email) {
+    const emailControl = this.loginForm.controls.email;
+    if (!emailControl.value || emailControl.invalid) {
       this.authError = this.t()['error.forgotNeedsEmail'];
       return;
     }
-    // Mocked until the password reset endpoint exists (roadmap phase 5)
-    this.authSuccess = this.t()['portal.checkEmail'];
+
+    // The API answers the same for unknown addresses, so this always shows success.
+    this.loginService.requestPasswordReset(emailControl.value).subscribe({
+      next: () => {
+        this.authSuccess = this.t()['portal.checkEmail'];
+      },
+      error: (err: HttpErrorResponse) => {
+        this.authError = this.errorMessage(err, 'error.loginInvalid');
+      }
+    });
   }
 
   onRecoverPassword(): void {
     this.clearMessages();
-    if (this.recoveryForm.valid) {
-      this.authSuccess = this.t()['success.passwordUpdated'];
-      setTimeout(() => {
-        this.isRecoveryMode = false;
-        this.router.navigate(['/']);
-      }, 1500);
-    } else {
+    if (!this.recoveryForm.valid || !this.resetToken) {
       this.authError = this.t()['error.passwordLength'];
+      return;
     }
+
+    const password = this.recoveryForm.value.password!;
+    this.loginService.recoverPassword(password, this.resetToken).subscribe({
+      next: () => {
+        this.leaveRecoveryMode();
+        this.authSuccess = this.t()['success.passwordUpdated'];
+      },
+      error: (err: HttpErrorResponse) => {
+        // An unusable link: back to the login form, where a new one can be requested.
+        if (err.status === 400) {
+          this.leaveRecoveryMode();
+          this.authError = this.t()['error.resetInvalid'];
+        } else {
+          this.authError = this.errorMessage(err, 'error.resetInvalid');
+        }
+      }
+    });
+  }
+
+  private leaveRecoveryMode(): void {
+    this.resetToken = null;
+    this.recoveryForm.reset();
+    this.isRecoveryMode = false;
+    this.switchTab('login');
   }
 
   private errorMessage(
     err: HttpErrorResponse,
-    fallback: 'error.loginFailed' | 'error.signupInvalid'
+    fallback:
+      | 'error.loginFailed'
+      | 'error.loginInvalid'
+      | 'error.signupInvalid'
+      | 'error.resetInvalid'
   ): string {
     if (err.status === 429) return this.t()['error.tooManyAttempts'];
     if (err.status === 0 || err.status >= 500) return this.t()['error.server'];
