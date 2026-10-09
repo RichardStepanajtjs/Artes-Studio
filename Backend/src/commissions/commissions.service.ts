@@ -12,6 +12,11 @@ import path from 'node:path';
 import { isValidObjectId, Model } from 'mongoose';
 import { AuthUser } from '../auth/auth-user.interface.js';
 import { EnvironmentVariables } from '../config/env.validation.js';
+import { MailService } from '../mail/mail.service.js';
+import {
+  newCommissionMail,
+  statusChangedMail,
+} from '../mail/mail.templates.js';
 import { CreateCommissionDto } from './dto/create-commission.dto.js';
 import {
   cleanFileName,
@@ -32,19 +37,31 @@ type StoredReferenceFile = ReferenceFile & { _id: { toString(): string } };
 export class CommissionsService {
   private readonly logger = new Logger(CommissionsService.name);
   private readonly uploadDir: string;
+  private readonly appUrl: string;
+  private readonly adminNotifyEmail?: string;
 
   constructor(
     @InjectModel(Commission.name) private readonly model: Model<Commission>,
     config: ConfigService<EnvironmentVariables, true>,
+    private readonly mail: MailService,
   ) {
     this.uploadDir = config.get('UPLOAD_DIR', { infer: true });
+    this.appUrl = config.get('APP_URL', { infer: true });
+    this.adminNotifyEmail = config.get('ADMIN_NOTIFY_EMAIL', { infer: true });
   }
 
-  create(
+  async create(
     dto: CreateCommissionDto,
     user: AuthUser,
   ): Promise<CommissionDocument> {
-    return this.model.create({ ...dto, owner: user.id });
+    const commission = await this.model.create({ ...dto, owner: user.id });
+    if (this.adminNotifyEmail) {
+      void this.mail.send({
+        to: this.adminNotifyEmail,
+        ...newCommissionMail(commission, `${this.appUrl}/admin`),
+      });
+    }
+    return commission;
   }
 
   // Admins see every commission, other users only their own.
@@ -88,6 +105,10 @@ export class CommissionsService {
     if (!commission) {
       throw new NotFoundException('Commission not found');
     }
+    void this.mail.send({
+      to: commission.email,
+      ...statusChangedMail(commission, `${this.appUrl}/portal`),
+    });
     return commission;
   }
 

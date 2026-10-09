@@ -17,7 +17,7 @@ hun commissions. Een admin beheert alle commissions.
 | `Backend/` | NestJS 12 API, Mongoose, MongoDB | zie `Backend/CLAUDE.md` |
 | `Frontend/` | Angular 20 SPA, three.js | zie `Frontend/CLAUDE.md` |
 | `Traefik/` | Reverse proxy met lokale TLS-certificaten | eigen compose-bestand |
-| `docker-compose.yml` | frontend, backend, database, mongo-express | |
+| `docker-compose.yml` | frontend, backend, database, mongo-express, mailpit | |
 
 Routing via Traefik:
 
@@ -26,6 +26,7 @@ Routing via Traefik:
   de frontend roept `/api/commissions` aan, de Nest-controller heet `commissions`.
 - `https://database.traefik.me` → mongo-express
 - `https://dashboard.traefik.me` → Traefik-dashboard
+- `https://mail.traefik.me` → Mailpit (lokale inbox voor alle uitgaande e-mail)
 
 ## Starten
 
@@ -89,5 +90,12 @@ Stand bij het aanmaken van dit bestand; controleer in de code voor je erop bouwt
 - Referentiebestanden: `POST /commissions/:id/files` (multipart `files`, eigenaar) en
   `GET /commissions/:id/files/:fileId` (download). Regels en limieten in
   `src/commissions/reference-files.ts`; opslag in `UPLOAD_DIR` (Docker-volume `uploads`).
-- Wachtwoord-reset is nog mock (fase 5).
+- E-mail: `MailService` (`src/mail/`, global) verstuurt via SMTP uit `.env`; fouten worden gelogd
+  en laten de request nooit falen, zonder `SMTP_HOST` wordt niets verstuurd. Lokaal vangt Mailpit
+  alles op (`https://mail.traefik.me`). Mails zijn tweetalig (`src/mail/mail.templates.ts`).
+- Wachtwoord-reset: `POST /users/reset-password` (altijd hetzelfde antwoord) en
+  `POST /users/set-new-password`; token 1 uur geldig, alleen de sha256-hash staat in de database.
+  Link: `${APP_URL}/auth/login?reset=<token>`.
+- Notificaties: nieuwe commission → `ADMIN_NOTIFY_EMAIL` (anders `ADMIN_EMAIL`); statuswijziging →
+  het e-mailadres op de commission.
 - Frontend: admin-pagina en formulierlabels op de homepage zijn nog alleen Engels (fase 7).

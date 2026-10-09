@@ -6,6 +6,14 @@ export interface EnvironmentVariables {
   ADMIN_EMAIL?: string;
   ADMIN_PASSWORD?: string;
   UPLOAD_DIR: string;
+  SMTP_HOST?: string;
+  SMTP_PORT: number;
+  SMTP_SECURE: boolean;
+  SMTP_USER?: string;
+  SMTP_PASS?: string;
+  MAIL_FROM: string;
+  ADMIN_NOTIFY_EMAIL?: string;
+  APP_URL: string;
 }
 
 // Fails fast at startup when required configuration is missing or unsafe.
@@ -51,6 +59,36 @@ export function validateEnv(
   // Reference files are stored here; a Docker volume in production.
   const uploadDir = (config.UPLOAD_DIR as string | undefined) || 'uploads';
 
+  // Mail is optional: without SMTP_HOST messages are only logged.
+  const smtpHost = (config.SMTP_HOST as string | undefined) || undefined;
+  const smtpPort = Number(config.SMTP_PORT || 587);
+  if (!Number.isInteger(smtpPort) || smtpPort <= 0) {
+    errors.push('SMTP_PORT must be a positive integer');
+  }
+  const smtpSecure = (config.SMTP_SECURE as string | undefined) || 'false';
+  if (!['true', 'false'].includes(smtpSecure)) {
+    errors.push('SMTP_SECURE must be true or false');
+  }
+  const smtpUser = (config.SMTP_USER as string | undefined) || undefined;
+  const smtpPass = (config.SMTP_PASS as string | undefined) || undefined;
+  if (Boolean(smtpUser) !== Boolean(smtpPass)) {
+    errors.push('SMTP_USER and SMTP_PASS must be set together');
+  }
+  const mailFrom =
+    (config.MAIL_FROM as string | undefined) ||
+    'Artes Studio <no-reply@artesstudio.traefik.me>';
+  // Receives new-commission notifications; falls back to the admin account.
+  const adminNotifyEmail =
+    (config.ADMIN_NOTIFY_EMAIL as string | undefined) || adminEmail;
+
+  // Base URL for links in e-mails, such as the password reset link.
+  const appUrl = (
+    (config.APP_URL as string | undefined) || 'https://artesstudio.traefik.me'
+  ).replace(/\/+$/, '');
+  if (!/^https?:\/\//.test(appUrl)) {
+    errors.push('APP_URL must be an http:// or https:// URL');
+  }
+
   if (errors.length > 0) {
     throw new Error(
       `Invalid environment configuration:\n- ${errors.join('\n- ')}`,
@@ -66,5 +104,13 @@ export function validateEnv(
     ADMIN_EMAIL: adminEmail,
     ADMIN_PASSWORD: adminPassword,
     UPLOAD_DIR: uploadDir,
+    SMTP_HOST: smtpHost,
+    SMTP_PORT: smtpPort,
+    SMTP_SECURE: smtpSecure === 'true',
+    SMTP_USER: smtpUser,
+    SMTP_PASS: smtpPass,
+    MAIL_FROM: mailFrom,
+    ADMIN_NOTIFY_EMAIL: adminNotifyEmail,
+    APP_URL: appUrl,
   };
 }

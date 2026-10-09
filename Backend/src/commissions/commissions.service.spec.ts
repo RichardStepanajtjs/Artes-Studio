@@ -8,6 +8,7 @@ import path from 'node:path';
 import { Test, TestingModule } from '@nestjs/testing';
 import { Types } from 'mongoose';
 import { AuthUser } from '../auth/auth-user.interface.js';
+import { MailService } from '../mail/mail.service.js';
 import { CommissionsService } from './commissions.service.js';
 import { Commission } from './schemas/commissions.schema.js';
 
@@ -70,8 +71,15 @@ async function uploaded(
 describe('CommissionsService', () => {
   let service: CommissionsService;
   let model: Record<string, any>;
+  const mail = { send: vi.fn() };
 
   beforeEach(async () => {
+    mail.send.mockReset();
+    const env: Record<string, string> = {
+      UPLOAD_DIR: uploadDir,
+      APP_URL: 'https://example.com',
+      ADMIN_NOTIFY_EMAIL: 'studio@example.com',
+    };
     const findQuery = { sort: vi.fn(), exec: vi.fn().mockResolvedValue([]) };
     findQuery.sort.mockReturnValue(findQuery);
     model = {
@@ -85,7 +93,11 @@ describe('CommissionsService', () => {
       providers: [
         CommissionsService,
         { provide: getModelToken(Commission.name), useValue: model },
-        { provide: ConfigService, useValue: { get: () => uploadDir } },
+        {
+          provide: ConfigService,
+          useValue: { get: (key: string) => env[key] },
+        },
+        { provide: MailService, useValue: mail },
       ],
     }).compile();
 
@@ -100,6 +112,20 @@ describe('CommissionsService', () => {
 
     expect(model.create).toHaveBeenCalledWith(
       expect.objectContaining({ owner: ownerId }),
+    );
+  });
+
+  it('notifies the studio about a new commission', async () => {
+    await service.create(
+      { name: 'A', email: 'a@example.com', phone: '1', description: 'Ring' },
+      owner,
+    );
+
+    expect(mail.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'studio@example.com',
+        text: expect.stringContaining('https://example.com/admin'),
+      }),
     );
   });
 
@@ -154,6 +180,30 @@ describe('CommissionsService', () => {
       { status: 'complete' },
       { returnDocument: 'after', runValidators: true },
     );
+  });
+
+  it('mails the client the new status', async () => {
+    model.findByIdAndUpdate.mockReturnValue(
+      exec({ ...commission, email: 'client@example.com', status: 'complete' }),
+    );
+
+    await service.updateStatus(commissionId, 'complete');
+
+    expect(mail.send).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'client@example.com',
+        text: expect.stringContaining('Afgerond'),
+      }),
+    );
+  });
+
+  it('sends no mail when the commission does not exist', async () => {
+    model.findByIdAndUpdate.mockReturnValue(exec(null));
+
+    await expect(
+      service.updateStatus(commissionId, 'complete'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(mail.send).not.toHaveBeenCalled();
   });
 
   it('throws 404 when deleting a missing commission', async () => {

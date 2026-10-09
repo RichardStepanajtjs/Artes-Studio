@@ -8,6 +8,7 @@ import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { CommissionModule } from './commissions/commissions.module.js';
+import { MailModule } from './mail/mail.module.js';
 import { EnvironmentVariables, validateEnv } from './config/env.validation.js';
 
 @Module({
@@ -22,6 +23,7 @@ import { EnvironmentVariables, validateEnv } from './config/env.validation.js';
     // Default limit per client IP; auth endpoints override it with @Throttle.
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     AuthModule,
+    MailModule,
     UsersModule,
     CommissionModule,
   ],

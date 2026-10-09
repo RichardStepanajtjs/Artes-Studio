@@ -5,7 +5,13 @@ import { UsersService } from './users.service.js';
 
 describe('UsersController', () => {
   let controller: UsersController;
-  const usersService = { signup: vi.fn(), login: vi.fn(), findById: vi.fn() };
+  const usersService = {
+    signup: vi.fn(),
+    login: vi.fn(),
+    findById: vi.fn(),
+    requestPasswordReset: vi.fn(),
+    setNewPassword: vi.fn(),
+  };
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -29,5 +35,16 @@ describe('UsersController', () => {
 
     await expect(controller.me(user)).resolves.toEqual(user);
     expect(usersService.findById).toHaveBeenCalledWith('user-1');
+  });
+
+  it('answers a reset request the same way for any address', async () => {
+    usersService.requestPasswordReset.mockResolvedValue(undefined);
+
+    await expect(
+      controller.resetPassword({ email: 'nobody@example.com' }),
+    ).resolves.toEqual({
+      success: true,
+      message: 'If the address is registered, a reset link has been sent',
+    });
   });
 });
