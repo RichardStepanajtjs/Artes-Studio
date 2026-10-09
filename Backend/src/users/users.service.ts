@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   Logger,
@@ -10,10 +11,14 @@ import { JwtService } from '@nestjs/jwt';
 import { InjectModel } from '@nestjs/mongoose';
 import bcrypt from 'bcryptjs';
 import { Model } from 'mongoose';
+import { createHash, randomBytes } from 'node:crypto';
 import { AuthUser, JwtPayload } from '../auth/auth-user.interface.js';
 import { EnvironmentVariables } from '../config/env.validation.js';
+import { MailService } from '../mail/mail.service.js';
+import { passwordResetMail } from '../mail/mail.templates.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { LoginDto } from './dto/login.dto.js';
+import { SetNewPasswordDto } from './dto/set-new-password.dto.js';
 import { User, UserDocument, UserRole } from './schemas/users.schema.js';
 
 const BCRYPT_COST = 12;
@@ -21,6 +26,7 @@ const BCRYPT_COST = 12;
 // which accounts exist.
 const DUMMY_HASH = bcrypt.hashSync('timing-safe-dummy-password', BCRYPT_COST);
 const DUPLICATE_KEY = 11000;
+const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 
 export interface LoginResponse {
   success: true;
@@ -37,6 +43,7 @@ export class UsersService implements OnApplicationBootstrap {
     @InjectModel(User.name) private readonly model: Model<User>,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService<EnvironmentVariables, true>,
+    private readonly mail: MailService,
   ) {}
 
   async onApplicationBootstrap(): Promise<void> {
@@ -80,6 +87,50 @@ export class UsersService implements OnApplicationBootstrap {
       throw new UnauthorizedException();
     }
     return this.toAuthUser(user);
+  }
+
+  // Silent for unknown addresses, so the endpoint does not reveal accounts.
+  async requestPasswordReset(email: string): Promise<void> {
+    const user = await this.model
+      .findOne({ email: normalizeEmail(email) })
+      .exec();
+    if (!user) return;
+
+    const token = randomBytes(32).toString('hex');
+    await this.model
+      .updateOne(
+        { _id: user._id },
+        {
+          resetTokenHash: hashToken(token),
+          resetTokenExpires: new Date(Date.now() + RESET_TOKEN_TTL_MS),
+        },
+      )
+      .exec();
+
+    const appUrl = this.config.get('APP_URL', { infer: true });
+    void this.mail.send({
+      to: user.email,
+      ...passwordResetMail(`${appUrl}/auth/login?reset=${token}`),
+    });
+  }
+
+  // Consumes the token in the same update, so it can only be used once.
+  async setNewPassword(dto: SetNewPasswordDto): Promise<void> {
+    const user = await this.model
+      .findOneAndUpdate(
+        {
+          resetTokenHash: hashToken(dto.token),
+          resetTokenExpires: { $gt: new Date() },
+        },
+        {
+          passwordHash: await bcrypt.hash(dto.password, BCRYPT_COST),
+          $unset: { resetTokenHash: 1, resetTokenExpires: 1 },
+        },
+      )
+      .exec();
+    if (!user) {
+      throw new BadRequestException('Invalid or expired token');
+    }
   }
 
   private async create(
@@ -126,4 +177,8 @@ export class UsersService implements OnApplicationBootstrap {
 
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
+}
+
+function hashToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
 }

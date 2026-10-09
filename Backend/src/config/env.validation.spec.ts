@@ -45,4 +45,45 @@ describe('validateEnv', () => {
       }),
     ).toThrow(/ADMIN_PASSWORD/);
   });
+
+  it('defaults the mail settings', () => {
+    expect(validateEnv(valid)).toMatchObject({
+      SMTP_HOST: undefined,
+      SMTP_PORT: 587,
+      SMTP_SECURE: false,
+      APP_URL: 'https://artesstudio.traefik.me',
+    });
+  });
+
+  it('parses SMTP_SECURE and strips a trailing slash from APP_URL', () => {
+    expect(
+      validateEnv({
+        ...valid,
+        SMTP_SECURE: 'true',
+        APP_URL: 'https://example.com/',
+      }),
+    ).toMatchObject({ SMTP_SECURE: true, APP_URL: 'https://example.com' });
+  });
+
+  it('sends admin notifications to ADMIN_EMAIL by default', () => {
+    expect(
+      validateEnv({
+        ...valid,
+        ADMIN_EMAIL: 'admin@example.com',
+        ADMIN_PASSWORD: 'admin-password-123',
+      }).ADMIN_NOTIFY_EMAIL,
+    ).toBe('admin@example.com');
+  });
+
+  it('requires SMTP_USER and SMTP_PASS together', () => {
+    expect(() => validateEnv({ ...valid, SMTP_USER: 'mailer' })).toThrow(
+      /SMTP_USER and SMTP_PASS/,
+    );
+  });
+
+  it('rejects an invalid APP_URL', () => {
+    expect(() => validateEnv({ ...valid, APP_URL: 'example.com' })).toThrow(
+      /APP_URL/,
+    );
+  });
 });

@@ -17,6 +17,13 @@ export class User {
 
   @Prop({ type: String, enum: USER_ROLES, default: 'user' })
   role: UserRole;
+
+  // sha256 of the password reset token; the token itself is only in the e-mail.
+  @Prop({ select: false, index: true, sparse: true })
+  resetTokenHash?: string;
+
+  @Prop({ select: false })
+  resetTokenExpires?: Date;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);

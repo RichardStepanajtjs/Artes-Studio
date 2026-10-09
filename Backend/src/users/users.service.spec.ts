@@ -1,9 +1,15 @@
-import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import bcrypt from 'bcryptjs';
+import { createHash } from 'node:crypto';
+import { MailService } from '../mail/mail.service.js';
 import { User } from './schemas/users.schema.js';
 import { UsersService } from './users.service.js';
 
@@ -24,13 +30,21 @@ const query = (result: unknown) => {
 
 describe('UsersService', () => {
   let service: UsersService;
-  let model: { create: any; findOne: any; findById: any };
+  let model: Record<string, any>;
   let env: Record<string, string | undefined>;
   const jwtService = { signAsync: vi.fn().mockResolvedValue('signed-token') };
+  const mail = { send: vi.fn() };
 
   beforeEach(async () => {
-    model = { create: vi.fn(), findOne: vi.fn(), findById: vi.fn() };
+    model = {
+      create: vi.fn(),
+      findOne: vi.fn(),
+      findById: vi.fn(),
+      updateOne: vi.fn().mockReturnValue(query({ modifiedCount: 1 })),
+      findOneAndUpdate: vi.fn(),
+    };
     env = {};
+    mail.send.mockReset();
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UsersService,
@@ -40,6 +54,7 @@ describe('UsersService', () => {
           provide: ConfigService,
           useValue: { get: (key: string) => env[key] },
         },
+        { provide: MailService, useValue: mail },
       ],
     }).compile();
 
@@ -154,6 +169,64 @@ describe('UsersService', () => {
       await service.onApplicationBootstrap();
 
       expect(model.findOne).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('password reset', () => {
+    const sha256 = (value: string) =>
+      createHash('sha256').update(value).digest('hex');
+
+    it('stores only a hash of the token and mails the link', async () => {
+      env = { APP_URL: 'https://example.com' };
+      model.findOne.mockReturnValue(query(doc({ _id: 'user-1' })));
+
+      await service.requestPasswordReset('Jeweller@Example.com');
+
+      const link: string = mail.send.mock.calls[0][0].text.match(
+        /https:\/\/example\.com\/auth\/login\?reset=([0-9a-f]{64})/,
+      )[0];
+      const token = link.split('reset=')[1];
+      const [filter, update] = model.updateOne.mock.calls[0];
+      expect(filter).toEqual({ _id: 'user-1' });
+      expect(update.resetTokenHash).toBe(sha256(token));
+      expect(update.resetTokenExpires.getTime()).toBeGreaterThan(Date.now());
+      expect(mail.send.mock.calls[0][0].to).toBe('jeweller@example.com');
+    });
+
+    it('does nothing for an unknown e-mail', async () => {
+      model.findOne.mockReturnValue(query(null));
+
+      await expect(
+        service.requestPasswordReset('nobody@example.com'),
+      ).resolves.toBeUndefined();
+      expect(model.updateOne).not.toHaveBeenCalled();
+      expect(mail.send).not.toHaveBeenCalled();
+    });
+
+    it('sets the new password and clears an unexpired token', async () => {
+      const token = 'a'.repeat(64);
+      model.findOneAndUpdate.mockReturnValue(query(doc()));
+
+      await service.setNewPassword({ token, password: 'new-password' });
+
+      const [filter, update] = model.findOneAndUpdate.mock.calls[0];
+      expect(filter.resetTokenHash).toBe(sha256(token));
+      expect(filter.resetTokenExpires.$gt).toBeInstanceOf(Date);
+      expect(await bcrypt.compare('new-password', update.passwordHash)).toBe(
+        true,
+      );
+      expect(update.$unset).toEqual({
+        resetTokenHash: 1,
+        resetTokenExpires: 1,
+      });
+    });
+
+    it('rejects an unknown or expired token', async () => {
+      model.findOneAndUpdate.mockReturnValue(query(null));
+
+      await expect(
+        service.setNewPassword({ token: 'b'.repeat(64), password: 'whatever' }),
+      ).rejects.toBeInstanceOf(BadRequestException);
     });
   });
 });
