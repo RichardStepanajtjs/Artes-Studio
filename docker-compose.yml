@@ -75,6 +75,21 @@ services:
       - "traefik.http.routers.mongoexpress.tls=true"
       - "traefik.http.services.mongoexpress.loadbalancer.server.port=8081"
 
+  # Catches all outgoing e-mail locally (SMTP on 1025); inbox at mail.traefik.me.
+  mailpit:
+    image: axllent/mailpit:v1.29
+    container_name: mailpit
+    restart: unless-stopped
+    networks:
+      - backend
+      - gateway
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mailpit.rule=Host(`mail.traefik.me`)"
+      - "traefik.http.routers.mailpit.entrypoints=websecure"
+      - "traefik.http.routers.mailpit.tls=true"
+      - "traefik.http.services.mailpit.loadbalancer.server.port=8025"
+
 networks:
   gateway:
     external: true
