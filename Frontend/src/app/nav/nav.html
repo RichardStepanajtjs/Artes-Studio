@@ -29,6 +29,7 @@
   </div>
 
   <div class="nav-actions">
+    <a class="nav-text-link" [routerLink]="accountLink().path">{{ t()[accountLink().key] }}</a>
     <a class="nav-text-link" routerLink="/pricing">{{ t()['nav.pricing'] }}</a>
     <a *ngIf="showStartCommission" class="btn-nav" routerLink="/" fragment="commission">{{ t()['nav.startCommission'] }}</a>
     <button *ngIf="showLogout" class="logout-btn" (click)="onLogout()">{{ t()['nav.logout'] }}</button>

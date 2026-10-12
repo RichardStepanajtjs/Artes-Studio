@@ -1,7 +1,10 @@
-import { Component, Input, Output, EventEmitter, HostListener, computed } from '@angular/core';
+import {
+  Component, Input, Output, EventEmitter, HostListener, computed, inject
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
+import { LoginService } from '../services/login.service';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -26,16 +29,29 @@ export class NavComponent {
     en: {
       "nav.startCommission": "Start design",
       "nav.pricing": "Pricing",
+      "nav.customers": "Customers",
+      "nav.commissions": "Commissions",
       "nav.logout": "Log out"
     },
     nl: {
       "nav.startCommission": "Start ontwerp",
       "nav.pricing": "Tarieven",
+      "nav.customers": "Klanten",
+      "nav.commissions": "Opdrachten",
       "nav.logout": "Uitloggen"
     }
   } as const;
 
   t = computed(() => this.PT[this.langService.lang()]);
+
+  private loginService = inject(LoginService);
+
+  // Logged-out visitors also get the portal link; loginGuard sends them to login first.
+  accountLink = computed(() =>
+    this.loginService.isAdmin()
+      ? { path: '/admin', key: 'nav.customers' as const }
+      : { path: '/portal', key: 'nav.commissions' as const }
+  );
 
   private lastScrollTop = 0;
   isHidden = false;
