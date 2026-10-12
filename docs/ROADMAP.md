@@ -10,7 +10,7 @@ Phase details live in the sections below; update them when plans change.
 - [x] **Phase 2 — Authentication** (`feature/auth`)
 - [x] **Phase 3 — Commissions API** (`feature/commissions-api`)
 - [x] **Phase 4 — Reference file uploads** (`feature/reference-uploads`)
-- [ ] **Phase 5 — E-mail** (`feature/email`)
+- [x] **Phase 5 — E-mail** (`feature/email`)
 - [ ] **Phase 6 — Production deployment** (`chore/production-deploy`)
 - [ ] **Phase 7 — Finishing** (`chore/finish`)
 
@@ -73,17 +73,19 @@ Frontend
 
 ## Phase 6 — Production deployment
 
-- [ ] Backend Dockerfile: multi-stage `node:24-slim`, `npm ci`, prune dev deps, non-root, healthcheck
-- [ ] Frontend: `npm ci`, unprivileged nginx, gzip, caching, security headers / CSP
-- [ ] MongoDB pinned, root + least-privilege app user via `mongo/init-mongo.js`, internal network only
-- [ ] `docker-compose.prod.yml` + `Traefik/traefik.prod.yml` (Let's Encrypt, HSTS, rate limit, no public dashboard, no mongo-express)
-- [ ] `scripts/backup-mongo.sh` (database + uploads, 14-day retention)
-- [ ] GitHub Actions CI: backend lint/test/build, frontend build, Docker builds
-- [ ] CI smoke test: start the built backend against a MongoDB service and check `/health` (unit tests missed an ESM import crash in phase 3)
-- [ ] `docs/DEPLOY.md`: VPS setup, firewall, DNS, secrets, deploy, backup/restore, updates
+- [x] Backend Dockerfile: multi-stage `node:24-slim`, `npm ci`, prune dev deps, non-root, healthcheck
+- [x] Frontend: `npm ci`, unprivileged nginx, gzip, caching, security headers / CSP
+- [x] MongoDB pinned, root + least-privilege app user via `mongo/init-mongo.js`, internal network only
+- [x] `docker-compose.prod.yml` + `Traefik/traefik.prod.yml` (Let's Encrypt, HSTS, rate limit, no public dashboard, no mongo-express)
+- [x] `scripts/backup-mongo.sh` (database + uploads, 14-day retention)
+- [x] GitHub Actions CI: backend lint/test/build, frontend build, Docker builds
+- [x] CI smoke test: start the built backend against a MongoDB service and check `/health` (unit tests missed an ESM import crash in phase 3)
+- [x] `docs/DEPLOY.md`: VPS setup, firewall, DNS, secrets, deploy, backup/restore, updates
+- [ ] Add the production variables to `.env.example` (`DOMAIN`, `ACME_EMAIL`, `MONGO_INITDB_ROOT_*`, `MONGO_APP_*`); the file is blocked for Claude, so done by hand
 
 ## Phase 7 — Finishing
 
 - [ ] Remaining hardcoded English texts to en/nl
 - [ ] Security review of the full diff; fix findings
-- [ ] Root `README.md`; clean up "Huidige staat" in `CLAUDE.md`
+- [x] Root `README.md` (developer guide, added in phase 6)
+- [ ] Clean up "Huidige staat" in `CLAUDE.md`
