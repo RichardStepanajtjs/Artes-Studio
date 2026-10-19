@@ -1,0 +1,76 @@
+# Production stack. No mongo-express and no Mailpit: mail goes through the SMTP server in .env.
+# Start Traefik first (Traefik/traefik.prod.yml), then:
+#   docker compose -f docker-compose.prod.yml up -d --build
+services:
+  frontend:
+    build: ./Frontend
+    container_name: frontend
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.frontend.rule=Host(`${DOMAIN:?DOMAIN is required}`)"
+      - "traefik.http.routers.frontend.entrypoints=websecure"
+      - "traefik.http.routers.frontend.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.frontend.middlewares=hsts"
+      - "traefik.http.services.frontend.loadbalancer.server.port=4200"
+      - "traefik.http.middlewares.hsts.headers.stsSeconds=31536000"
+      - "traefik.http.middlewares.hsts.headers.stsIncludeSubdomains=true"
+    networks:
+      - gateway
+
+  backend:
+    build: ./Backend
+    container_name: backend
+    restart: unless-stopped
+    depends_on:
+      database:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      - UPLOAD_DIR=/data/uploads
+    volumes:
+      - uploads:/data/uploads
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.backend.rule=Host(`${DOMAIN:?DOMAIN is required}`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.backend.entrypoints=websecure"
+      - "traefik.http.routers.backend.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.backend.middlewares=hsts,api-ratelimit,api-strip"
+      - "traefik.http.middlewares.api-strip.stripprefix.prefixes=/api"
+      # Coarse per-IP limit for the whole API; login/signup have a stricter limit in the app.
+      - "traefik.http.middlewares.api-ratelimit.ratelimit.average=50"
+      - "traefik.http.middlewares.api-ratelimit.ratelimit.burst=100"
+      - "traefik.http.services.backend.loadbalancer.server.port=3000"
+    networks:
+      - gateway
+      - backend
+
+  database:
+    image: mongo:8.3
+    container_name: database
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "127.0.0.1:27017/test", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    # Root user (MONGO_INITDB_ROOT_*) and app user (MONGO_APP_*) come from .env.
+    env_file:
+      - .env
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo/init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js:ro
+    networks:
+      - backend
+
+networks:
+  gateway:
+    external: true
+  backend:
+    internal: true
+
+volumes:
+  mongo-data:
+  uploads:

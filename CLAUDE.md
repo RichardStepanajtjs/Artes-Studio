@@ -17,7 +17,9 @@ hun commissions. Een admin beheert alle commissions.
 | `Backend/` | NestJS 12 API, Mongoose, MongoDB | zie `Backend/CLAUDE.md` |
 | `Frontend/` | Angular 20 SPA, three.js | zie `Frontend/CLAUDE.md` |
 | `Traefik/` | Reverse proxy met lokale TLS-certificaten | eigen compose-bestand |
-| `docker-compose.yml` | frontend, backend, database, mongo-express, mailpit | |
+| `docker-compose.yml` | frontend, backend, database, mongo-express, mailpit | lokaal |
+| `docker-compose.prod.yml` | frontend, backend, database | productie, zie `docs/DEPLOY.md` |
+| `mongo/`, `scripts/` | init-script app-gebruiker, backup-script | |
 
 Routing via Traefik:
 
@@ -99,3 +101,6 @@ Stand bij het aanmaken van dit bestand; controleer in de code voor je erop bouwt
 - Notificaties: nieuwe commission → `ADMIN_NOTIFY_EMAIL` (anders `ADMIN_EMAIL`); statuswijziging →
   het e-mailadres op de commission.
 - Frontend: admin-pagina en formulierlabels op de homepage zijn nog alleen Engels (fase 7).
+- Productie: `docker-compose.prod.yml` + `Traefik/traefik.prod.yml` (Let's Encrypt, HSTS,
+  rate limit), images draaien als non-root, CSP in `Frontend/nginx.conf`. CI in
+  `.github/workflows/ci.yml`. Developer-README in `README.md`, deploy in `docs/DEPLOY.md`.
