@@ -76,31 +76,27 @@ tests aan om ze groen te krijgen.
   testgegevens; er komen later echte.
 - Nieuwe configuratie gaat via environment-variabelen, niet hardcoded in de code.
 
-## Huidige staat (bijwerken als iets opgelost is)
+## Huidige staat (bijwerken als iets verandert)
 
-Stand bij het aanmaken van dit bestand; controleer in de code voor je erop bouwt.
+Korte referentie van wat er staat; de volledige API-tabel en env-variabelen staan in `README.md`,
+de planning in `docs/ROADMAP.md`. Controleer in de code voor je erop bouwt.
 
-- Backend: vereist `MONGODB_URI` en `JWT_SECRET` (min. 32 tekens) in `.env`, anders start de
-  app niet (zie `.env.example`). Healthcheck: `GET /health`.
-- Auth: `POST /users/signup`, `POST /users/login` (JWT), `GET /users/me`. Beveilig routes met
-  `@UseGuards(JwtAuthGuard, RolesGuard)` + `@Roles('admin')` en `@CurrentUser()` uit `src/auth/`.
-  Admin-account via `ADMIN_EMAIL`/`ADMIN_PASSWORD` in `.env`. Frontend: alleen `LoginService`,
-  token via `authInterceptor`.
-- Commissions: `POST/GET /commissions`, `GET /commissions/:id` (eigenaar of admin, anders 404),
-  `PATCH /commissions/:id/status` en `DELETE /commissions/:id` (admin). Frontend-model volgt
-  het backend-schema; home-formulier, portal en admin gebruiken de API.
-- Referentiebestanden: `POST /commissions/:id/files` (multipart `files`, eigenaar) en
-  `GET /commissions/:id/files/:fileId` (download). Regels en limieten in
-  `src/commissions/reference-files.ts`; opslag in `UPLOAD_DIR` (Docker-volume `uploads`).
-- E-mail: `MailService` (`src/mail/`, global) verstuurt via SMTP uit `.env`; fouten worden gelogd
-  en laten de request nooit falen, zonder `SMTP_HOST` wordt niets verstuurd. Lokaal vangt Mailpit
-  alles op (`https://mail.traefik.me`). Mails zijn tweetalig (`src/mail/mail.templates.ts`).
-- Wachtwoord-reset: `POST /users/reset-password` (altijd hetzelfde antwoord) en
-  `POST /users/set-new-password`; token 1 uur geldig, alleen de sha256-hash staat in de database.
-  Link: `${APP_URL}/auth/login?reset=<token>`.
-- Notificaties: nieuwe commission → `ADMIN_NOTIFY_EMAIL` (anders `ADMIN_EMAIL`); statuswijziging →
-  het e-mailadres op de commission.
-- Frontend: admin-pagina en formulierlabels op de homepage zijn nog alleen Engels (fase 7).
-- Productie: `docker-compose.prod.yml` + `Traefik/traefik.prod.yml` (Let's Encrypt, HSTS,
-  rate limit), images draaien als non-root, CSP in `Frontend/nginx.conf`. CI in
-  `.github/workflows/ci.yml`. Developer-README in `README.md`, deploy in `docs/DEPLOY.md`.
+- Config: de backend valideert `.env` bij het starten (`src/config/env.validation.ts`) en start
+  niet zonder `MONGODB_URI` en `JWT_SECRET` (min. 32 tekens). Healthcheck: `GET /health`.
+- Auth: JWT via `POST /users/login`. Beveilig routes met `@UseGuards(JwtAuthGuard, RolesGuard)`,
+  `@Roles('admin')` en `@CurrentUser()` uit `src/auth/`. Admin-account wordt aangemaakt uit
+  `ADMIN_EMAIL`/`ADMIN_PASSWORD` als het nog niet bestaat. Frontend: `LoginService` +
+  `authInterceptor`; de nav toont admins "Customers" (`/admin`), anderen "Commissions" (`/portal`).
+- Commissions: eigenaar of admin mag lezen (anders 404), alleen admin wijzigt status of
+  verwijdert. Referentiebestanden: regels en limieten in `src/commissions/reference-files.ts`,
+  opslag in `UPLOAD_DIR` (Docker-volume `uploads`, eigendom van de `node`-gebruiker).
+- Stuktype en metaal: opgeslagen als Engelse string, vertaald via `PIECE_TYPE_LABELS` /
+  `METAL_LABELS` in `Frontend/src/app/models/commission.model.ts`.
+- E-mail: `MailService` (`src/mail/`) via SMTP uit `.env`; fouten worden gelogd en laten de
+  request nooit falen. Lokaal vangt Mailpit alles op. Mails zijn tweetalig
+  (`src/mail/mail.templates.ts`): wachtwoord-reset (token 1 uur, alleen de hash in de database),
+  nieuwe commission naar `ADMIN_NOTIFY_EMAIL`, statuswijziging naar de klant.
+- Productie: `docker-compose.prod.yml` + `Traefik/traefik.prod.yml`, non-root images, CSP in
+  `Frontend/nginx.conf`, CI in `.github/workflows/ci.yml`. Zie `docs/DEPLOY.md`.
+- Tests: backend vitest (`npm test`), frontend Karma (`npx ng test --watch=false
+  --browsers=ChromeHeadless`); de page-specs zijn alleen "should create".
