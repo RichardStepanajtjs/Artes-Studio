@@ -6,6 +6,8 @@ import {
   CommissionStatus,
   COMMISSION_STATUSES,
   COMMISSION_STATUS_LABELS,
+  METAL_LABELS,
+  PIECE_TYPE_LABELS,
   ReferenceFile
 } from '../models/commission.model';
 import { saveBlob } from '../utils/save-blob';
@@ -35,6 +37,55 @@ export class AdminComponent implements OnInit {
 
   readonly ALL_STATUSES = COMMISSION_STATUSES;
   statusLabels = computed(() => COMMISSION_STATUS_LABELS[this.langService.lang()]);
+  pieceTypeLabels = computed(() => PIECE_TYPE_LABELS[this.langService.lang()]);
+  metalLabels = computed(() => METAL_LABELS[this.langService.lang()]);
+
+  private readonly PT = {
+    en: {
+      "admin.eyebrow": "Admin",
+      "admin.title": "Incoming commissions.",
+      "admin.logout": "Log out",
+      "admin.filter": "Filter",
+      "admin.allStatuses": "All statuses",
+      "admin.error": "Something went wrong talking to the server. Please try again.",
+      "admin.loading": "Loading commissions…",
+      "admin.empty": "No commissions match this status.",
+      "admin.customPiece": "Custom piece",
+      "admin.submitted": "Submitted",
+      "admin.email": "Email",
+      "admin.phone": "Phone",
+      "admin.vat": "VAT",
+      "admin.metal": "Metal",
+      "admin.size": "Size",
+      "admin.centerStone": "Center stone",
+      "admin.accentStones": "Accent stones",
+      "admin.deadline": "Needed by",
+      "admin.download": "Download"
+    },
+    nl: {
+      "admin.eyebrow": "Admin",
+      "admin.title": "Binnengekomen opdrachten.",
+      "admin.logout": "Uitloggen",
+      "admin.filter": "Filter",
+      "admin.allStatuses": "Alle statussen",
+      "admin.error": "Er ging iets mis bij het contact met de server. Probeer het opnieuw.",
+      "admin.loading": "Opdrachten laden…",
+      "admin.empty": "Geen opdrachten met deze status.",
+      "admin.customPiece": "Maatwerk",
+      "admin.submitted": "Ingediend",
+      "admin.email": "E-mail",
+      "admin.phone": "Telefoon",
+      "admin.vat": "Btw",
+      "admin.metal": "Metaal",
+      "admin.size": "Maat",
+      "admin.centerStone": "Middensteen",
+      "admin.accentStones": "Bijstenen",
+      "admin.deadline": "Nodig tegen",
+      "admin.download": "Downloaden"
+    }
+  } as const;
+
+  t = computed(() => this.PT[this.langService.lang()]);
 
   constructor() {
     effect(() => {

@@ -13,7 +13,11 @@ import {
   ALLOWED_FILE_EXTENSIONS,
   MAX_FILE_SIZE,
   MAX_FILES_PER_UPLOAD,
-  NewCommission
+  METALS,
+  METAL_LABELS,
+  NewCommission,
+  PIECE_TYPES,
+  PIECE_TYPE_LABELS
 } from '../models/commission.model';
 
 @Component({
@@ -186,6 +190,21 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "commission.intro": "Fill in what you already know — skip anything you don't. This becomes the starting point for the CAD file, so the more specific, the fewer rounds of back-and-forth before the first render.",
       "auth.gateMessage": "You'll need an account to submit a design — that's also how you'll check its status afterward. ",
       "auth.gateLink": "Log in or create one here",
+      "form.name": "Your name",
+      "form.studio": "Studio / company",
+      "form.email": "Email",
+      "form.phone": "Phone",
+      "form.vat": "VAT number",
+      "form.pieceType": "Piece type",
+      "form.metal": "Metal",
+      "form.size": "Ring size / dimensions",
+      "form.centerStone": "Center stone",
+      "form.accentStones": "Accent stones / pavé",
+      "form.description": "Describe the piece",
+      "form.files": "Reference files",
+      "form.notes": "Additional notes",
+      "form.deadline": "Needed by",
+      "form.optional": "(optional)",
       "section.contact": "Contact",
       "section.piece": "The piece",
       "section.commission": "The design",
@@ -264,6 +283,21 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "commission.intro": "Vul in wat je al weet — sla over wat je niet weet. Dit is het startpunt voor het CAD-bestand, dus hoe specifieker, hoe minder heen-en-weer voor de eerste render.",
       "auth.gateMessage": "Je hebt een account nodig om een ontwerp te versturen — zo kun je ook de status ervan volgen. ",
       "auth.gateLink": "Log hier in of maak er een aan",
+      "form.name": "Je naam",
+      "form.studio": "Atelier / bedrijf",
+      "form.email": "E-mail",
+      "form.phone": "Telefoon",
+      "form.vat": "Btw-nummer",
+      "form.pieceType": "Soort stuk",
+      "form.metal": "Metaal",
+      "form.size": "Ringmaat / afmetingen",
+      "form.centerStone": "Middensteen",
+      "form.accentStones": "Bijstenen / pavé",
+      "form.description": "Beschrijf het stuk",
+      "form.files": "Referentiebestanden",
+      "form.notes": "Extra opmerkingen",
+      "form.deadline": "Nodig tegen",
+      "form.optional": "(optioneel)",
       "section.contact": "Contact",
       "section.piece": "Het stuk",
       "section.commission": "Het ontwerp",
@@ -284,6 +318,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   } as const;
 
   t = computed(() => this.PT[this.langService.lang()]);
+
+  readonly pieceTypes = PIECE_TYPES;
+  readonly metals = METALS;
+  pieceTypeLabels = computed(() => PIECE_TYPE_LABELS[this.langService.lang()]);
+  metalLabels = computed(() => METAL_LABELS[this.langService.lang()]);
 
   constructor() {
     effect(() => {

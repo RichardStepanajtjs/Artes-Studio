@@ -25,9 +25,9 @@
           <div class="commission-card">
             <div class="commission-top">
               <div>
-                <p class="commission-name">{{ commission.pieceType || t()['portal.customPiece'] }}</p>
+                <p class="commission-name">{{ commission.pieceType ? (pieceTypeLabels()[commission.pieceType] || commission.pieceType) : t()['portal.customPiece'] }}</p>
                 <p class="commission-meta">
-                  @if (commission.metal) { {{ commission.metal }} · }
+                  @if (commission.metal) { {{ metalLabels()[commission.metal] || commission.metal }} · }
                   {{ t()['portal.submitted'] }} {{ formatDate(commission.createdAt) }}
                 </p>
               </div>

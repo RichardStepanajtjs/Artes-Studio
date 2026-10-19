@@ -3,7 +3,13 @@ import { CommonModule } from '@angular/common';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
 import { CommissionService } from '../services/commission.service';
-import { Commission, COMMISSION_STATUS_LABELS, ReferenceFile } from '../models/commission.model';
+import {
+  Commission,
+  COMMISSION_STATUS_LABELS,
+  METAL_LABELS,
+  PIECE_TYPE_LABELS,
+  ReferenceFile
+} from '../models/commission.model';
 import { saveBlob } from '../utils/save-blob';
 import { RouterLink } from '@angular/router';
 
@@ -26,6 +32,8 @@ export class PortalComponent implements OnInit {
   downloadFailed = signal(false);
 
   statusLabels = computed(() => COMMISSION_STATUS_LABELS[this.langService.lang()]);
+  pieceTypeLabels = computed(() => PIECE_TYPE_LABELS[this.langService.lang()]);
+  metalLabels = computed(() => METAL_LABELS[this.langService.lang()]);
 
   private readonly PT = {
     en: {

@@ -25,6 +25,38 @@ export const COMMISSION_STATUS_LABELS: Record<'en' | 'nl', Record<CommissionStat
   }
 };
 
+// The stored value stays English (free-string field in the backend); only the label is translated.
+export const PIECE_TYPES = [
+  'Engagement ring', 'Wedding band', 'Pendant', 'Earrings', 'Bracelet', 'Custom / other'
+] as const;
+export const METALS = [
+  'Yellow gold', 'White gold', 'Rose gold', 'Platinum', 'Silver', 'Not sure yet'
+] as const;
+
+export const PIECE_TYPE_LABELS: Record<'en' | 'nl', Record<string, string>> = {
+  en: Object.fromEntries(PIECE_TYPES.map(value => [value, value])),
+  nl: {
+    'Engagement ring': 'Verlovingsring',
+    'Wedding band': 'Trouwring',
+    'Pendant': 'Hanger',
+    'Earrings': 'Oorbellen',
+    'Bracelet': 'Armband',
+    'Custom / other': 'Maatwerk / anders'
+  }
+};
+
+export const METAL_LABELS: Record<'en' | 'nl', Record<string, string>> = {
+  en: Object.fromEntries(METALS.map(value => [value, value])),
+  nl: {
+    'Yellow gold': 'Geelgoud',
+    'White gold': 'Witgoud',
+    'Rose gold': 'Roségoud',
+    'Platinum': 'Platina',
+    'Silver': 'Zilver',
+    'Not sure yet': 'Nog niet zeker'
+  }
+};
+
 // Same limits as the backend (Backend/src/commissions/reference-files.ts).
 export const ALLOWED_FILE_EXTENSIONS = [
   '.jpg', '.jpeg', '.png', '.webp', '.pdf', '.stl', '.3dm', '.obj'

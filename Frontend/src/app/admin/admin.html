@@ -2,16 +2,16 @@
   <div id="dashboard-view">
     <div class="dash-header">
       <div>
-        <p class="eyebrow">Admin</p>
-        <h1>Incoming commissions.</h1>
+        <p class="eyebrow">{{ t()['admin.eyebrow'] }}</p>
+        <h1>{{ t()['admin.title'] }}</h1>
       </div>
-      <button class="logout-btn" (click)="logout()">Log out</button>
+      <button class="logout-btn" (click)="logout()">{{ t()['admin.logout'] }}</button>
     </div>
 
     <div class="filter-row">
-      <label for="status-filter">Filter</label>
+      <label for="status-filter">{{ t()['admin.filter'] }}</label>
       <select class="status-filter" id="status-filter" [(ngModel)]="statusFilter" (ngModelChange)="loadCommissions()">
-        <option value="all">All statuses</option>
+        <option value="all">{{ t()['admin.allStatuses'] }}</option>
         @for (status of ALL_STATUSES; track status) {
           <option [value]="status">{{ statusLabels()[status] }}</option>
         }
@@ -19,18 +19,18 @@
     </div>
 
     @if (error()) {
-      <p class="empty-state">Something went wrong talking to the server. Please try again.</p>
+      <p class="empty-state">{{ t()['admin.error'] }}</p>
     }
 
     <div class="commission-list">
       @if (loading()) {
-        <p class="empty-state">Loading commissions…</p>
+        <p class="empty-state">{{ t()['admin.loading'] }}</p>
       } @else {
         @for (commission of commissions(); track commission._id) {
           <div class="commission-card">
             <div class="commission-top">
               <div>
-                <p class="commission-name">{{ commission.pieceType || 'Custom piece' }}</p>
+                <p class="commission-name">{{ commission.pieceType ? (pieceTypeLabels()[commission.pieceType] || commission.pieceType) : t()['admin.customPiece'] }}</p>
                 <p class="commission-client">
                   {{ commission.name }}
                   @if (commission.studio) { <span>· {{ commission.studio }}</span> }
@@ -47,15 +47,15 @@
               </select>
             </div>
             <dl class="commission-details">
-              <dt>Submitted</dt><dd>{{ formatDate(commission.createdAt) }}</dd>
-              <dt>Email</dt><dd><a [href]="'mailto:' + commission.email">{{ commission.email }}</a></dd>
-              <dt>Phone</dt><dd>{{ commission.phone }}</dd>
-              @if (commission.vat) { <dt>VAT</dt><dd>{{ commission.vat }}</dd> }
-              @if (commission.metal) { <dt>Metal</dt><dd>{{ commission.metal }}</dd> }
-              @if (commission.size) { <dt>Size</dt><dd>{{ commission.size }}</dd> }
-              @if (commission.centerStone) { <dt>Center stone</dt><dd>{{ commission.centerStone }}</dd> }
-              @if (commission.accentStones) { <dt>Accent stones</dt><dd>{{ commission.accentStones }}</dd> }
-              @if (commission.deadline) { <dt>Needed by</dt><dd>{{ formatDate(commission.deadline) }}</dd> }
+              <dt>{{ t()['admin.submitted'] }}</dt><dd>{{ formatDate(commission.createdAt) }}</dd>
+              <dt>{{ t()['admin.email'] }}</dt><dd><a [href]="'mailto:' + commission.email">{{ commission.email }}</a></dd>
+              <dt>{{ t()['admin.phone'] }}</dt><dd>{{ commission.phone }}</dd>
+              @if (commission.vat) { <dt>{{ t()['admin.vat'] }}</dt><dd>{{ commission.vat }}</dd> }
+              @if (commission.metal) { <dt>{{ t()['admin.metal'] }}</dt><dd>{{ metalLabels()[commission.metal] || commission.metal }}</dd> }
+              @if (commission.size) { <dt>{{ t()['admin.size'] }}</dt><dd>{{ commission.size }}</dd> }
+              @if (commission.centerStone) { <dt>{{ t()['admin.centerStone'] }}</dt><dd>{{ commission.centerStone }}</dd> }
+              @if (commission.accentStones) { <dt>{{ t()['admin.accentStones'] }}</dt><dd>{{ commission.accentStones }}</dd> }
+              @if (commission.deadline) { <dt>{{ t()['admin.deadline'] }}</dt><dd>{{ formatDate(commission.deadline) }}</dd> }
               <p class="commission-desc">{{ commission.description }}</p>
               @if (commission.notes) { <p class="commission-desc">{{ commission.notes }}</p> }
               @if (commission.referenceFiles.length) {
@@ -63,7 +63,7 @@
                   @for (file of commission.referenceFiles; track file._id) {
                     <li class="commission-file">
                       <span class="commission-file-name">{{ file.originalName }} · {{ formatSize(file.size) }}</span>
-                      <button type="button" class="file-download" (click)="download(commission, file)">Download</button>
+                      <button type="button" class="file-download" (click)="download(commission, file)">{{ t()['admin.download'] }}</button>
                     </li>
                   }
                 </ul>
@@ -71,7 +71,7 @@
             </dl>
           </div>
         } @empty {
-          <p class="empty-state">No commissions match this status.</p>
+          <p class="empty-state">{{ t()['admin.empty'] }}</p>
         }
       }
     </div>

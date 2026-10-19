@@ -31,14 +31,16 @@ export class NavComponent {
       "nav.pricing": "Pricing",
       "nav.customers": "Customers",
       "nav.commissions": "Commissions",
-      "nav.logout": "Log out"
+      "nav.logout": "Log out",
+      "nav.toggleTheme": "Toggle light and dark theme"
     },
     nl: {
       "nav.startCommission": "Start ontwerp",
       "nav.pricing": "Tarieven",
       "nav.customers": "Klanten",
       "nav.commissions": "Opdrachten",
-      "nav.logout": "Uitloggen"
+      "nav.logout": "Uitloggen",
+      "nav.toggleTheme": "Wissel tussen licht en donker thema"
     }
   } as const;
 
