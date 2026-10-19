@@ -268,26 +268,26 @@
             <p class="section-title">{{ t()['section.contact'] }}</p>
             <div class="field-row">
               <div class="field">
-                <label>Your name</label>
+                <label>{{ t()['form.name'] }}</label>
                 <input type="text" formControlName="name" required />
               </div>
               <div class="field">
-                <label>Studio / company <span class="optional">(optional)</span></label>
+                <label>{{ t()['form.studio'] }} <span class="optional">{{ t()['form.optional'] }}</span></label>
                 <input type="text" formControlName="studio" />
               </div>
             </div>
             <div class="field-row">
               <div class="field">
-                <label>Email</label>
+                <label>{{ t()['form.email'] }}</label>
                 <input type="email" formControlName="email" required />
               </div>
               <div class="field">
-                <label>Phone</label>
+                <label>{{ t()['form.phone'] }}</label>
                 <input type="tel" formControlName="phone" required />
               </div>
             </div>
             <div class="field">
-              <label>VAT number <span class="optional">(optional)</span></label>
+              <label>{{ t()['form.vat'] }} <span class="optional">{{ t()['form.optional'] }}</span></label>
               <input type="text" formControlName="vat" />
             </div>
           </fieldset>
@@ -296,40 +296,34 @@
             <p class="section-title">{{ t()['section.piece'] }}</p>
             <div class="field-row">
               <div class="field">
-                <label>Piece type</label>
+                <label>{{ t()['form.pieceType'] }}</label>
                 <select formControlName="pieceType">
-                  <option>Engagement ring</option>
-                  <option>Wedding band</option>
-                  <option>Pendant</option>
-                  <option>Earrings</option>
-                  <option>Bracelet</option>
-                  <option>Custom / other</option>
+                  @for (value of pieceTypes; track value) {
+                    <option [value]="value">{{ pieceTypeLabels()[value] }}</option>
+                  }
                 </select>
               </div>
               <div class="field">
-                <label>Metal</label>
+                <label>{{ t()['form.metal'] }}</label>
                 <select formControlName="metal">
-                  <option>Yellow gold</option>
-                  <option>White gold</option>
-                  <option>Rose gold</option>
-                  <option>Platinum</option>
-                  <option>Silver</option>
-                  <option>Not sure yet</option>
+                  @for (value of metals; track value) {
+                    <option [value]="value">{{ metalLabels()[value] }}</option>
+                  }
                 </select>
               </div>
             </div>
             <div class="field-row">
               <div class="field">
-                <label>Ring size / dimensions <span class="optional">(optional)</span></label>
+                <label>{{ t()['form.size'] }} <span class="optional">{{ t()['form.optional'] }}</span></label>
                 <input type="text" formControlName="size" />
               </div>
               <div class="field">
-                <label>Center stone <span class="optional">(optional)</span></label>
+                <label>{{ t()['form.centerStone'] }} <span class="optional">{{ t()['form.optional'] }}</span></label>
                 <input type="text" formControlName="centerStone" />
               </div>
             </div>
             <div class="field">
-              <label>Accent stones / pavé <span class="optional">(optional)</span></label>
+              <label>{{ t()['form.accentStones'] }} <span class="optional">{{ t()['form.optional'] }}</span></label>
               <input type="text" formControlName="accentStones" />
             </div>
           </fieldset>
@@ -337,11 +331,11 @@
           <fieldset>
             <p class="section-title">{{ t()['section.commission'] }}</p>
             <div class="field">
-              <label>Describe the piece</label>
+              <label>{{ t()['form.description'] }}</label>
               <textarea formControlName="description" required></textarea>
             </div>
             <div class="field">
-              <label>Reference files <span class="optional">(optional)</span></label>
+              <label>{{ t()['form.files'] }} <span class="optional">{{ t()['form.optional'] }}</span></label>
               <input #fileInput type="file" multiple [accept]="acceptedFiles" (change)="onFileChange($event)" />
               <p class="field-note">{{ t()['files.hint'] }}</p>
               @if (fileError) {
@@ -357,7 +351,7 @@
               </div>
             </div>
             <div class="field">
-              <label>Additional notes <span class="optional">(optional)</span></label>
+              <label>{{ t()['form.notes'] }} <span class="optional">{{ t()['form.optional'] }}</span></label>
               <textarea formControlName="notes"></textarea>
             </div>
           </fieldset>
@@ -365,7 +359,7 @@
           <fieldset>
             <p class="section-title">{{ t()['section.timeline'] }}</p>
             <div class="field">
-              <label>Needed by <span class="optional">(optional)</span></label>
+              <label>{{ t()['form.deadline'] }} <span class="optional">{{ t()['form.optional'] }}</span></label>
               <input type="date" formControlName="deadline" />
             </div>
           </fieldset>

@@ -32,6 +32,7 @@ export class PricingComponent {
   // Translation Dictionary
   private readonly PT = {
     en: {
+      "pr.from": "From",
       "pr.eyebrow": "Pricing",
       "pr.title": "CAD pricing.",
       "pr.intro": "A straightforward rate for each type of piece. If your design mixes categories or needs something not listed here, send a design and I'll quote it directly.",
@@ -60,6 +61,7 @@ export class PricingComponent {
       "pr.ctaNote": "Ready to move forward? Send in the details."
     },
     nl: {
+      "pr.from": "Vanaf",
       "pr.eyebrow": "Tarieven",
       "pr.title": "CAD-tarieven.",
       "pr.intro": "Een duidelijk tarief per type stuk. Als je ontwerp categorieën combineert of iets nodig heeft dat hier niet staat, stuur een ontwerp en ik geef je een offerte op maat.",

@@ -8,7 +8,7 @@
       <button class="theme-toggle" 
               (click)="themeService.toggleTheme()" 
               [attr.aria-checked]="themeService.theme() === 'dark'"
-              aria-label="Toggle light and dark theme">
+              [attr.aria-label]="t()['nav.toggleTheme']">
         <span class="theme-toggle-thumb"></span>
       </button>
 

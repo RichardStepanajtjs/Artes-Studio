@@ -11,8 +11,10 @@ Phase details live in the sections below; update them when plans change.
 - [x] **Phase 3 — Commissions API** (`feature/commissions-api`)
 - [x] **Phase 4 — Reference file uploads** (`feature/reference-uploads`)
 - [x] **Phase 5 — E-mail** (`feature/email`)
-- [ ] **Phase 6 — Production deployment** (`chore/production-deploy`)
+- [x] **Phase 6 — Production deployment** (`chore/production-deploy`)
 - [ ] **Phase 7 — Finishing** (`chore/finish`)
+- [ ] **Phase 8 — Styling** (`feature/styling`)
+- [ ] **Phase 9 — Security review** (`chore/security-review`)
 
 ## Phase 0 — Repo hygiene
 
@@ -81,11 +83,24 @@ Frontend
 - [x] GitHub Actions CI: backend lint/test/build, frontend build, Docker builds
 - [x] CI smoke test: start the built backend against a MongoDB service and check `/health` (unit tests missed an ESM import crash in phase 3)
 - [x] `docs/DEPLOY.md`: VPS setup, firewall, DNS, secrets, deploy, backup/restore, updates
-- [ ] Add the production variables to `.env.example` (`DOMAIN`, `ACME_EMAIL`, `MONGO_INITDB_ROOT_*`, `MONGO_APP_*`); the file is blocked for Claude, so done by hand
+- [X] Add the production variables to `.env.example` (`DOMAIN`, `ACME_EMAIL`, `MONGO_INITDB_ROOT_*`, `MONGO_APP_*`); the file is blocked for Claude, so done by hand
 
 ## Phase 7 — Finishing
 
-- [ ] Remaining hardcoded English texts to en/nl
-- [ ] Security review of the full diff; fix findings
+- [x] Remaining hardcoded English texts to en/nl (admin page, commission form, pricing, nav)
 - [x] Root `README.md` (developer guide, added in phase 6)
-- [ ] Clean up "Huidige staat" in `CLAUDE.md`
+- [x] Clean up "Huidige staat" in `CLAUDE.md`
+
+## Phase 8 — Styling
+
+To be defined. Known content gaps:
+- [ ] Real portfolio and before/after images (now placeholders under `portfolio/`)
+- [ ] Real contact address instead of `you@yourstudio.com` on the homepage
+
+## Phase 9 — Security review
+
+Last phase, so it also covers the styling changes.
+
+- [ ] Security review of the whole codebase: auth and roles, ownership checks, uploads/downloads,
+      password reset, mail HTML escaping, CSP/nginx, compose/Traefik, CI permissions
+- [ ] Report findings with severity; fix the approved ones
