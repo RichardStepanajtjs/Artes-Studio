@@ -42,6 +42,6 @@ describe('Nav', () => {
     loginService.isAdmin.set(true);
     fixture.detectChanges();
     expect(accountLink().getAttribute('href')).toBe('/admin');
-    expect(accountLink().textContent?.trim()).toBe('Customers');
+    expect(accountLink().textContent?.trim()).toBe('Clients');
   });
 });
