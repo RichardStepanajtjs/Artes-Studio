@@ -71,6 +71,11 @@ export class Commission {
   })
   status: CommissionStatus;
 
+  // Human-readable reference such as AS-2026-0001; set by the server on create.
+  // Sparse, because commissions created before this field existed have none.
+  @Prop({ unique: true, sparse: true })
+  orderNumber: string;
+
   @Prop({ required: true })
   name: string;
 
