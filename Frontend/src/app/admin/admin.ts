@@ -1,6 +1,5 @@
-import { Component, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import {
   Commission,
   CommissionStatus,
@@ -13,13 +12,12 @@ import {
 import { saveBlob } from '../utils/save-blob';
 import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
-import { LoginService } from '../services/login.service';
 import { CommissionService } from '../services/commission.service';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule],
   templateUrl: './admin.html',
   styleUrl: './admin.css',
 })
@@ -27,7 +25,6 @@ export class AdminComponent implements OnInit {
   // Access is enforced by adminGuard (route) and the backend (API).
   private themeService = inject(ThemeService);
   private langService = inject(LanguageService);
-  private loginService = inject(LoginService);
   private commissionService = inject(CommissionService);
 
   statusFilter: CommissionStatus | 'all' = 'all';
@@ -36,6 +33,9 @@ export class AdminComponent implements OnInit {
   error = signal(false);
 
   readonly ALL_STATUSES = COMMISSION_STATUSES;
+  readonly FILTER_OPTIONS = ['all', ...COMMISSION_STATUSES] as const;
+  // Key of the open status menu: a commission id, 'filter', or null.
+  statusMenu = signal<string | null>(null);
   statusLabels = computed(() => COMMISSION_STATUS_LABELS[this.langService.lang()]);
   pieceTypeLabels = computed(() => PIECE_TYPE_LABELS[this.langService.lang()]);
   metalLabels = computed(() => METAL_LABELS[this.langService.lang()]);
@@ -44,7 +44,6 @@ export class AdminComponent implements OnInit {
     en: {
       "admin.eyebrow": "Admin",
       "admin.title": "Incoming commissions.",
-      "admin.logout": "Log out",
       "admin.filter": "Filter",
       "admin.allStatuses": "All statuses",
       "admin.error": "Something went wrong talking to the server. Please try again.",
@@ -60,12 +59,20 @@ export class AdminComponent implements OnInit {
       "admin.centerStone": "Center stone",
       "admin.accentStones": "Accent stones",
       "admin.deadline": "Needed by",
-      "admin.download": "Download"
+      "admin.download": "Download",
+      "admin.status": "Status",
+      "admin.client": "Client",
+      "admin.name": "Name",
+      "admin.studio": "Studio",
+      "admin.piece": "Piece",
+      "admin.type": "Type",
+      "admin.description": "Description",
+      "admin.notes": "Notes",
+      "admin.files": "Reference files"
     },
     nl: {
       "admin.eyebrow": "Admin",
       "admin.title": "Binnengekomen opdrachten.",
-      "admin.logout": "Uitloggen",
       "admin.filter": "Filter",
       "admin.allStatuses": "Alle statussen",
       "admin.error": "Er ging iets mis bij het contact met de server. Probeer het opnieuw.",
@@ -81,7 +88,16 @@ export class AdminComponent implements OnInit {
       "admin.centerStone": "Middensteen",
       "admin.accentStones": "Bijstenen",
       "admin.deadline": "Nodig tegen",
-      "admin.download": "Downloaden"
+      "admin.download": "Downloaden",
+      "admin.status": "Status",
+      "admin.client": "Klant",
+      "admin.name": "Naam",
+      "admin.studio": "Atelier",
+      "admin.piece": "Stuk",
+      "admin.type": "Type",
+      "admin.description": "Omschrijving",
+      "admin.notes": "Opmerkingen",
+      "admin.files": "Referentiebestanden"
     }
   } as const;
 
@@ -103,8 +119,75 @@ export class AdminComponent implements OnInit {
     this.loadCommissions();
   }
 
-  logout(): void {
-    this.loginService.logout();
+  toggleStatusMenu(key: string, event: Event): void {
+    event.stopPropagation();
+    const opening = this.statusMenu() !== key;
+    this.statusMenu.set(opening ? key : null);
+    if (opening) setTimeout(() => this.focusOption(key));
+  }
+
+  @HostListener('document:click')
+  closeStatusMenu(): void {
+    this.statusMenu.set(null);
+  }
+
+  chooseStatus(commission: Commission, status: CommissionStatus): void {
+    this.closeMenuAndRefocus(commission._id);
+    if (status !== commission.status) this.updateCommissionStatus(commission, status);
+  }
+
+  chooseFilter(status: CommissionStatus | 'all'): void {
+    this.closeMenuAndRefocus('filter');
+    if (status === this.statusFilter) return;
+    this.statusFilter = status;
+    this.loadCommissions();
+  }
+
+  // Arrow keys move between options, Escape closes, Tab leaves the menu.
+  onStatusMenuKey(event: KeyboardEvent, key: string): void {
+    const options = Array.from(
+      (event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('.status-option')
+    );
+    const index = options.indexOf(document.activeElement as HTMLButtonElement);
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      const step = event.key === 'ArrowDown' ? 1 : -1;
+      options[(index + step + options.length) % options.length]?.focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      options[event.key === 'Home' ? 0 : options.length - 1]?.focus();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      this.closeMenuAndRefocus(key);
+    } else if (event.key === 'Tab') {
+      this.statusMenu.set(null);
+    }
+  }
+
+  private closeMenuAndRefocus(key: string): void {
+    this.statusMenu.set(null);
+    document.getElementById('status-trigger-' + key)?.focus();
+  }
+
+  private focusOption(key: string): void {
+    const menu = document.getElementById('status-menu-' + key);
+    const current = menu?.querySelector<HTMLElement>('.is-current');
+    (current ?? menu?.querySelector<HTMLElement>('.status-option'))?.focus();
+  }
+
+  // Cards start collapsed; several can be open at once.
+  private openIds = signal<ReadonlySet<string>>(new Set());
+
+  isOpen(id: string): boolean {
+    return this.openIds().has(id);
+  }
+
+  toggle(id: string): void {
+    this.openIds.update(ids => {
+      const next = new Set(ids);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   }
 
   // The status filter is applied by the backend (?status=).

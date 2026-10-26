@@ -1,21 +1,40 @@
 <main>
   <div id="dashboard-view">
     <div class="dash-header">
-      <div>
-        <p class="eyebrow">{{ t()['admin.eyebrow'] }}</p>
-        <h1>{{ t()['admin.title'] }}</h1>
-      </div>
-      <button class="logout-btn" (click)="logout()">{{ t()['admin.logout'] }}</button>
+      <p class="eyebrow">{{ t()['admin.eyebrow'] }}</p>
+      <h1>{{ t()['admin.title'] }}</h1>
     </div>
 
     <div class="filter-row">
-      <label for="status-filter">{{ t()['admin.filter'] }}</label>
-      <select class="status-filter" id="status-filter" [(ngModel)]="statusFilter" (ngModelChange)="loadCommissions()">
-        <option value="all">{{ t()['admin.allStatuses'] }}</option>
-        @for (status of ALL_STATUSES; track status) {
-          <option [value]="status">{{ statusLabels()[status] }}</option>
+      <span id="status-filter-label">{{ t()['admin.filter'] }}</span>
+      <div class="status-picker">
+        <button type="button" class="status-pill" id="status-trigger-filter"
+                [ngClass]="'status-' + statusFilter"
+                aria-haspopup="listbox" aria-labelledby="status-filter-label status-trigger-filter"
+                [attr.aria-expanded]="statusMenu() === 'filter'"
+                (click)="toggleStatusMenu('filter', $event)">
+          <span class="status-dot"></span>
+          {{ statusFilter === 'all' ? t()['admin.allStatuses'] : statusLabels()[statusFilter] }}
+          <svg class="status-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        @if (statusMenu() === 'filter') {
+          <ul class="status-menu status-menu-left" role="listbox" id="status-menu-filter"
+              aria-labelledby="status-filter-label" (click)="$event.stopPropagation()"
+              (keydown)="onStatusMenuKey($event, 'filter')">
+            @for (status of FILTER_OPTIONS; track status) {
+              <li role="none">
+                <button type="button" role="option" class="status-option" [ngClass]="'status-' + status"
+                        [class.is-current]="status === statusFilter" [attr.aria-selected]="status === statusFilter"
+                        (click)="chooseFilter(status)">
+                  <span class="status-dot"></span>
+                  <span class="status-option-label">{{ status === 'all' ? t()['admin.allStatuses'] : statusLabels()[status] }}</span>
+                  @if (status === statusFilter) { <svg class="status-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> }
+                </button>
+              </li>
+            }
+          </ul>
         }
-      </select>
+      </div>
     </div>
 
     @if (error()) {
@@ -27,49 +46,110 @@
         <p class="empty-state">{{ t()['admin.loading'] }}</p>
       } @else {
         @for (commission of commissions(); track commission._id) {
-          <div class="commission-card">
-            <div class="commission-top">
-              <div>
-                <p class="commission-name">{{ commission.pieceType ? (pieceTypeLabels()[commission.pieceType] || commission.pieceType) : t()['admin.customPiece'] }}</p>
-                <p class="commission-client">
-                  {{ commission.name }}
-                  @if (commission.studio) { <span>· {{ commission.studio }}</span> }
-                </p>
-              </div>
-              <select
-                class="status-select"
-                [ngClass]="'status-' + commission.status"
-                [ngModel]="commission.status"
-                (ngModelChange)="updateCommissionStatus(commission, $event)">
-                @for (status of ALL_STATUSES; track status) {
-                  <option [value]="status">{{ statusLabels()[status] }}</option>
+          <article class="commission-card" [class.is-open]="isOpen(commission._id)">
+            <div class="commission-head">
+              <button type="button" class="commission-summary"
+                      [attr.aria-expanded]="isOpen(commission._id)"
+                      [attr.aria-controls]="'commission-' + commission._id"
+                      (click)="toggle(commission._id)">
+                <span class="order-number">{{ commission.orderNumber || '—' }}</span>
+                <span class="commission-title">
+                  <span class="commission-name">{{ commission.pieceType ? (pieceTypeLabels()[commission.pieceType] || commission.pieceType) : t()['admin.customPiece'] }}</span>
+                  <span class="commission-meta">
+                    {{ commission.name }}
+                    @if (commission.studio) { · {{ commission.studio }} }
+                    · {{ formatDate(commission.createdAt) }}
+                  </span>
+                </span>
+                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <div class="status-picker">
+                <button type="button" class="status-pill" [id]="'status-trigger-' + commission._id"
+                        [ngClass]="'status-' + commission.status"
+                        aria-haspopup="listbox"
+                        [attr.aria-label]="t()['admin.status'] + ': ' + statusLabels()[commission.status]"
+                        [attr.aria-expanded]="statusMenu() === commission._id"
+                        (click)="toggleStatusMenu(commission._id, $event)">
+                  <span class="status-dot"></span>
+                  {{ statusLabels()[commission.status] }}
+                  <svg class="status-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+                @if (statusMenu() === commission._id) {
+                  <ul class="status-menu" role="listbox" [id]="'status-menu-' + commission._id"
+                      [attr.aria-label]="t()['admin.status']" (click)="$event.stopPropagation()"
+                      (keydown)="onStatusMenuKey($event, commission._id)">
+                    @for (status of ALL_STATUSES; track status) {
+                      <li role="none">
+                        <button type="button" role="option" class="status-option" [ngClass]="'status-' + status"
+                                [class.is-current]="status === commission.status"
+                                [attr.aria-selected]="status === commission.status"
+                                (click)="chooseStatus(commission, status)">
+                          <span class="status-dot"></span>
+                          <span class="status-option-label">{{ statusLabels()[status] }}</span>
+                          @if (status === commission.status) { <svg class="status-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg> }
+                        </button>
+                      </li>
+                    }
+                  </ul>
                 }
-              </select>
+              </div>
             </div>
-            <dl class="commission-details">
-              <dt>{{ t()['admin.submitted'] }}</dt><dd>{{ formatDate(commission.createdAt) }}</dd>
-              <dt>{{ t()['admin.email'] }}</dt><dd><a [href]="'mailto:' + commission.email">{{ commission.email }}</a></dd>
-              <dt>{{ t()['admin.phone'] }}</dt><dd>{{ commission.phone }}</dd>
-              @if (commission.vat) { <dt>{{ t()['admin.vat'] }}</dt><dd>{{ commission.vat }}</dd> }
-              @if (commission.metal) { <dt>{{ t()['admin.metal'] }}</dt><dd>{{ metalLabels()[commission.metal] || commission.metal }}</dd> }
-              @if (commission.size) { <dt>{{ t()['admin.size'] }}</dt><dd>{{ commission.size }}</dd> }
-              @if (commission.centerStone) { <dt>{{ t()['admin.centerStone'] }}</dt><dd>{{ commission.centerStone }}</dd> }
-              @if (commission.accentStones) { <dt>{{ t()['admin.accentStones'] }}</dt><dd>{{ commission.accentStones }}</dd> }
-              @if (commission.deadline) { <dt>{{ t()['admin.deadline'] }}</dt><dd>{{ formatDate(commission.deadline) }}</dd> }
-              <p class="commission-desc">{{ commission.description }}</p>
-              @if (commission.notes) { <p class="commission-desc">{{ commission.notes }}</p> }
-              @if (commission.referenceFiles.length) {
-                <ul class="commission-files">
-                  @for (file of commission.referenceFiles; track file._id) {
-                    <li class="commission-file">
-                      <span class="commission-file-name">{{ file.originalName }} · {{ formatSize(file.size) }}</span>
-                      <button type="button" class="file-download" (click)="download(commission, file)">{{ t()['admin.download'] }}</button>
-                    </li>
-                  }
-                </ul>
-              }
-            </dl>
-          </div>
+
+            @if (isOpen(commission._id)) {
+              <div class="commission-body" [id]="'commission-' + commission._id">
+                <div class="detail-grid">
+                  <section class="detail-group">
+                    <h3>{{ t()['admin.client'] }}</h3>
+                    <dl>
+                      <div class="detail-row"><dt>{{ t()['admin.name'] }}</dt><dd>{{ commission.name }}</dd></div>
+                      @if (commission.studio) { <div class="detail-row"><dt>{{ t()['admin.studio'] }}</dt><dd>{{ commission.studio }}</dd></div> }
+                      <div class="detail-row"><dt>{{ t()['admin.email'] }}</dt><dd><a [href]="'mailto:' + commission.email">{{ commission.email }}</a></dd></div>
+                      <div class="detail-row"><dt>{{ t()['admin.phone'] }}</dt><dd><a [href]="'tel:' + commission.phone">{{ commission.phone }}</a></dd></div>
+                      @if (commission.vat) { <div class="detail-row"><dt>{{ t()['admin.vat'] }}</dt><dd>{{ commission.vat }}</dd></div> }
+                    </dl>
+                  </section>
+                  <section class="detail-group">
+                    <h3>{{ t()['admin.piece'] }}</h3>
+                    <dl>
+                      <div class="detail-row"><dt>{{ t()['admin.type'] }}</dt><dd>{{ commission.pieceType ? (pieceTypeLabels()[commission.pieceType] || commission.pieceType) : '—' }}</dd></div>
+                      @if (commission.metal) { <div class="detail-row"><dt>{{ t()['admin.metal'] }}</dt><dd>{{ metalLabels()[commission.metal] || commission.metal }}</dd></div> }
+                      @if (commission.size) { <div class="detail-row"><dt>{{ t()['admin.size'] }}</dt><dd>{{ commission.size }}</dd></div> }
+                      @if (commission.centerStone) { <div class="detail-row"><dt>{{ t()['admin.centerStone'] }}</dt><dd>{{ commission.centerStone }}</dd></div> }
+                      @if (commission.accentStones) { <div class="detail-row"><dt>{{ t()['admin.accentStones'] }}</dt><dd>{{ commission.accentStones }}</dd></div> }
+                      @if (commission.deadline) { <div class="detail-row"><dt>{{ t()['admin.deadline'] }}</dt><dd>{{ formatDate(commission.deadline) }}</dd></div> }
+                      <div class="detail-row"><dt>{{ t()['admin.submitted'] }}</dt><dd>{{ formatDate(commission.createdAt) }}</dd></div>
+                    </dl>
+                  </section>
+                </div>
+
+                <section class="detail-block">
+                  <h3>{{ t()['admin.description'] }}</h3>
+                  <p class="detail-text">{{ commission.description }}</p>
+                </section>
+
+                @if (commission.notes) {
+                  <section class="detail-block">
+                    <h3>{{ t()['admin.notes'] }}</h3>
+                    <p class="detail-text">{{ commission.notes }}</p>
+                  </section>
+                }
+
+                @if (commission.referenceFiles.length) {
+                  <section class="detail-block">
+                    <h3>{{ t()['admin.files'] }}</h3>
+                    <ul class="commission-files">
+                      @for (file of commission.referenceFiles; track file._id) {
+                        <li class="commission-file">
+                          <span class="commission-file-name">{{ file.originalName }} · {{ formatSize(file.size) }}</span>
+                          <button type="button" class="file-download" (click)="download(commission, file)">{{ t()['admin.download'] }}</button>
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
+              </div>
+            }
+          </article>
         } @empty {
           <p class="empty-state">{{ t()['admin.empty'] }}</p>
         }

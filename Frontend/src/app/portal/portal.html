@@ -22,31 +22,71 @@
         <p class="empty-state">{{ t()['portal.loadFailed'] }}</p>
       } @else {
         @for (commission of commissions(); track commission._id) {
-          <div class="commission-card">
-            <div class="commission-top">
-              <div>
-                <p class="commission-name">{{ commission.pieceType ? (pieceTypeLabels()[commission.pieceType] || commission.pieceType) : t()['portal.customPiece'] }}</p>
-                <p class="commission-meta">
-                  @if (commission.metal) { {{ metalLabels()[commission.metal] || commission.metal }} · }
-                  {{ t()['portal.submitted'] }} {{ formatDate(commission.createdAt) }}
-                </p>
-              </div>
+          <article class="commission-card" [class.is-open]="isOpen(commission._id)">
+            <div class="commission-head">
+              <button type="button" class="commission-summary"
+                      [attr.aria-expanded]="isOpen(commission._id)"
+                      [attr.aria-controls]="'commission-' + commission._id"
+                      (click)="toggle(commission._id)">
+                <span class="order-number">{{ commission.orderNumber || '—' }}</span>
+                <span class="commission-title">
+                  <span class="commission-name">{{ commission.pieceType ? (pieceTypeLabels()[commission.pieceType] || commission.pieceType) : t()['portal.customPiece'] }}</span>
+                  <span class="commission-meta">
+                    @if (commission.metal) { {{ metalLabels()[commission.metal] || commission.metal }} · }
+                    {{ t()['portal.submitted'] }} {{ formatDate(commission.createdAt) }}
+                  </span>
+                </span>
+                <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
               <span class="status-badge" [ngClass]="'status-' + commission.status">
                 {{ statusLabels()[commission.status] }}
               </span>
             </div>
-            <p class="commission-desc">{{ commission.description }}</p>
-            @if (commission.referenceFiles.length) {
-              <ul class="commission-files">
-                @for (file of commission.referenceFiles; track file._id) {
-                  <li class="commission-file">
-                    <span class="commission-file-name">{{ file.originalName }} · {{ formatSize(file.size) }}</span>
-                    <button type="button" class="file-download" (click)="download(commission, file)">{{ t()['portal.download'] }}</button>
-                  </li>
+
+            @if (isOpen(commission._id)) {
+              <div class="commission-body" [id]="'commission-' + commission._id">
+                <section class="detail-group">
+                  <h3>{{ t()['portal.piece'] }}</h3>
+                  <dl>
+                    <div class="detail-row"><dt>{{ t()['portal.orderNumber'] }}</dt><dd>{{ commission.orderNumber || '—' }}</dd></div>
+                    <div class="detail-row"><dt>{{ t()['portal.type'] }}</dt><dd>{{ commission.pieceType ? (pieceTypeLabels()[commission.pieceType] || commission.pieceType) : '—' }}</dd></div>
+                    @if (commission.metal) { <div class="detail-row"><dt>{{ t()['portal.metal'] }}</dt><dd>{{ metalLabels()[commission.metal] || commission.metal }}</dd></div> }
+                    @if (commission.size) { <div class="detail-row"><dt>{{ t()['portal.size'] }}</dt><dd>{{ commission.size }}</dd></div> }
+                    @if (commission.centerStone) { <div class="detail-row"><dt>{{ t()['portal.centerStone'] }}</dt><dd>{{ commission.centerStone }}</dd></div> }
+                    @if (commission.accentStones) { <div class="detail-row"><dt>{{ t()['portal.accentStones'] }}</dt><dd>{{ commission.accentStones }}</dd></div> }
+                    @if (commission.deadline) { <div class="detail-row"><dt>{{ t()['portal.deadline'] }}</dt><dd>{{ formatDate(commission.deadline) }}</dd></div> }
+                    <div class="detail-row"><dt>{{ t()['portal.submitted'] }}</dt><dd>{{ formatDate(commission.createdAt) }}</dd></div>
+                  </dl>
+                </section>
+
+                <section class="detail-block">
+                  <h3>{{ t()['portal.description'] }}</h3>
+                  <p class="detail-text">{{ commission.description }}</p>
+                </section>
+
+                @if (commission.notes) {
+                  <section class="detail-block">
+                    <h3>{{ t()['portal.notes'] }}</h3>
+                    <p class="detail-text">{{ commission.notes }}</p>
+                  </section>
                 }
-              </ul>
+
+                @if (commission.referenceFiles.length) {
+                  <section class="detail-block">
+                    <h3>{{ t()['portal.files'] }}</h3>
+                    <ul class="commission-files">
+                      @for (file of commission.referenceFiles; track file._id) {
+                        <li class="commission-file">
+                          <span class="commission-file-name">{{ file.originalName }} · {{ formatSize(file.size) }}</span>
+                          <button type="button" class="file-download" (click)="download(commission, file)">{{ t()['portal.download'] }}</button>
+                        </li>
+                      }
+                    </ul>
+                  </section>
+                }
+              </div>
             }
-          </div>
+          </article>
         } @empty {
           <p class="empty-state">{{ t()['portal.emptyState'] }}</p>
         }

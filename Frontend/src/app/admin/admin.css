@@ -84,21 +84,7 @@ input:focus { border-color: var(--gold-ink); }
 
 /* dashboard */
 #dashboard-view { display: block; /* Let Angular @if handle visibility */ }
-.dash-header {
-  display: flex; justify-content: space-between; align-items: flex-start;
-  margin-bottom: 28px; gap: 20px; flex-wrap: wrap;
-}
-.logout-btn {
-  background: none; border: 1px solid var(--border-mid);
-  color: var(--ivory);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 12px; letter-spacing: 0.05em; text-transform: uppercase;
-  padding: 10px 18px;
-  border-radius: 2px;
-  cursor: pointer;
-}
-.logout-btn:hover { border-color: var(--ivory); }
-
+.dash-header { margin-bottom: 28px; }
 .filter-row {
   display: flex; align-items: center; gap: 12px;
   margin-bottom: 24px;
@@ -106,16 +92,6 @@ input:focus { border-color: var(--gold-ink); }
   font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
   color: var(--ivory-dim);
 }
-select.status-filter {
-  background: var(--ink-2);
-  color: var(--ivory);
-  border: 1px solid var(--border-mid);
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 12px;
-  padding: 8px 10px;
-  border-radius: 2px;
-}
-
 .empty-state {
   padding: 40px 0;
   color: var(--ivory-dim);
@@ -123,71 +99,174 @@ select.status-filter {
   border-top: 1px solid var(--border-soft);
 }
 
-.commission-list { display: flex; flex-direction: column; gap: 16px; }
+.commission-list { display: flex; flex-direction: column; gap: 12px; }
 .commission-card {
   border: 1px solid var(--border-soft);
-  padding: 22px 24px;
+  transition: border-color .15s ease;
 }
-.commission-top {
-  display: flex; justify-content: space-between; align-items: flex-start;
-  gap: 16px; margin-bottom: 10px; flex-wrap: wrap;
+.commission-card:hover, .commission-card.is-open { border-color: var(--border-mid); }
+
+/* Collapsed row: order number, piece, meta, status */
+.commission-head {
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 20px 0 0;
 }
+.commission-summary {
+  flex: 1 1 auto; min-width: 0;
+  display: flex; align-items: center; gap: 18px;
+  background: none; border: none; color: inherit; text-align: left;
+  padding: 18px 0 18px 20px;
+  cursor: pointer;
+}
+.order-number {
+  flex: 0 0 auto;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px; letter-spacing: 0.06em;
+  color: var(--gold-ink);
+  min-width: 104px;
+}
+.commission-title { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .commission-name {
   font-family: 'Space Grotesk', sans-serif;
   font-weight: 600;
-  font-size: 17px;
-  margin: 0;
-}
-.commission-client {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 12px;
-  color: var(--gold-ink);
-  margin: 4px 0 0 0;
+  font-size: 16px;
+  color: var(--ivory);
 }
 .commission-meta {
   font-family: 'IBM Plex Mono', monospace;
   font-size: 11px; letter-spacing: 0.03em;
   color: var(--ivory-dim);
-  margin: 6px 0 0 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-
-select.status-select {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase;
-  padding: 7px 10px;
-  border-radius: 999px;
-  border: none;
-  cursor: pointer;
-  color: var(--ink);
-}
-.status-received { background: var(--status-received); }
-.status-in_progress { background: var(--status-in-progress); }
-.status-awaiting_approval { background: var(--status-awaiting); }
-.status-complete { background: var(--status-complete); }
-.status-on_hold { background: var(--status-hold); color: var(--ivory); }
-
-.commission-details {
-  font-size: 13px; line-height: 1.7;
+.chevron {
+  flex: 0 0 auto;
   color: var(--ivory-dim);
-  margin: 14px 0 0 0;
-  padding-top: 14px;
+  transition: transform .2s ease;
+}
+.commission-card.is-open .chevron { transform: rotate(180deg); }
+
+/* Expanded details */
+.commission-body {
+  padding: 4px 20px 22px 20px;
   border-top: 1px solid var(--border-soft);
 }
-.commission-details dt {
-  display: inline;
+.commission-body h3 {
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 400;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--gold-ink);
+  margin: 18px 0 10px 0;
+}
+.detail-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 32px;
+}
+.detail-group dl { margin: 0; }
+.detail-row {
+  display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--border-soft);
+  font-size: 13px;
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-row dt {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--ivory-dim);
+  padding-top: 2px;
+}
+.detail-row dd { margin: 0; color: var(--ivory); overflow-wrap: anywhere; }
+.detail-row a { color: var(--ivory); text-underline-offset: 3px; }
+.detail-row a:hover { color: var(--gold-ink); }
+.detail-text {
+  margin: 0;
+  font-size: 14px; line-height: 1.65;
+  color: var(--ivory);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .commission-head { flex-wrap: wrap; padding: 0 16px 14px 0; gap: 0 12px; }
+  .commission-summary { flex-basis: 100%; flex-wrap: wrap; gap: 6px 12px; padding: 16px 0 10px 16px; }
+  .order-number { min-width: 0; }
+  .commission-title { flex-basis: 100%; order: 3; }
+  .chevron { margin-left: auto; }
+  .commission-head > .status-picker, .commission-head > .status-badge { margin-left: 16px; }
+  .commission-head .status-menu { left: 0; right: auto; }
+  .commission-body { padding: 4px 16px 18px 16px; }
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-row { grid-template-columns: 104px minmax(0, 1fr); }
+}
+
+/* Status picker: a pill that opens a styled listbox (native selects cannot be styled) */
+.status-picker { position: relative; flex: 0 0 auto; }
+.status-pill {
+  --status-color: var(--status-received);
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ivory);
+  background: color-mix(in srgb, var(--status-color) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--status-color) 45%, transparent);
+  border-radius: 999px;
+  padding: 7px 12px 7px 11px;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.status-pill:hover, .status-pill[aria-expanded="true"] {
+  background: color-mix(in srgb, var(--status-color) 24%, transparent);
+  border-color: var(--status-color);
+}
+.status-pill:focus-visible, .status-option:focus-visible {
+  outline: 2px solid var(--gold-ink); outline-offset: 2px;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--status-color);
+  flex: 0 0 auto;
+}
+.status-caret { color: var(--ivory-dim); transition: transform .15s ease; }
+.status-pill[aria-expanded="true"] .status-caret { transform: rotate(180deg); }
+
+.status-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 30;
+  min-width: 210px;
+  list-style: none; margin: 0; padding: 6px;
+  background: var(--ink-2);
+  border: 1px solid var(--border-mid);
+  border-radius: 6px;
+  box-shadow: 0 18px 40px -12px var(--shadow-1);
+}
+.status-menu-left { left: 0; right: auto; }
+.status-option {
+  --status-color: var(--status-received);
+  width: 100%;
+  display: flex; align-items: center; gap: 10px;
+  background: none; border: none; border-radius: 4px;
   color: var(--ivory);
   font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase;
+  text-align: left;
+  padding: 9px 10px;
+  cursor: pointer;
 }
-.commission-details dd {
-  display: inline;
-  margin: 0 16px 0 6px;
+.status-option:hover, .status-option:focus-visible {
+  background: color-mix(in srgb, var(--status-color) 14%, transparent);
 }
-.commission-desc {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border-soft);
-}
+.status-option.is-current { color: var(--ivory); }
+.status-option-label { flex: 1 1 auto; }
+.status-check { color: var(--gold-ink); flex: 0 0 auto; }
+
+/* The "all statuses" filter has no colour of its own */
+.status-all { --status-color: var(--graphite); }
+.status-received { --status-color: var(--status-received); }
+.status-in_progress { --status-color: var(--status-in-progress); }
+.status-awaiting_approval { --status-color: var(--status-awaiting); }
+.status-complete { --status-color: var(--status-complete); }
+.status-on_hold { --status-color: var(--status-hold); }
+
 /* Reference files with download buttons */
 .commission-files {
   list-style: none; margin: 12px 0 0 0; padding: 0;
