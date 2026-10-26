@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, AfterViewInit, OnDestroy, ViewChild, inject, computed, effect } from '@angular/core';
+import { Component, ElementRef, OnInit, AfterViewInit, OnDestroy, ViewChild, inject, computed, effect, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormGroup, FormControl, Validators } from '@angular/forms';
 import * as THREE from 'three';
@@ -73,6 +73,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   private rafId: number | null = null;
   private stageFloat = 0;
+  // Section highlighted in the gauge: -1 is the hero, 0-4 are the steps.
+  activeSection = signal(-1);
   private reduceMotion = false;
   private hasFinePointer = false;
 
@@ -179,7 +181,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "cta.desc": "A sketch, a reference photo, a stone spec sheet — attach it as it comes. I'll come back with a scope and a turnaround.",
       "cta.startCommission": "Start a commission",
       "cta.orEmail": "Or email directly at ",
-      "cta.emailAddress": "you@yourstudio.com",
+      "cta.emailAddress": "artesvision.nation@gmail.com",
       "cta.deliv1": "CAD file (STL / 3DM)",
       "cta.deliv2": "Technical drawing",
       "cta.deliv3": "Photoreal renders",
@@ -272,7 +274,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "cta.desc": "Een schets, een referentiefoto, een steenspecificatie — voeg het toe zoals het is. Ik kom terug met een scope en een doorlooptijd.",
       "cta.startCommission": "Start een ontwerp",
       "cta.orEmail": "Of mail rechtstreeks naar ",
-      "cta.emailAddress": "you@yourstudio.com",
+      "cta.emailAddress": "artesvision.nation@gmail.com",
       "cta.deliv1": "CAD-bestand (STL / 3DM)",
       "cta.deliv2": "Technische tekening",
       "cta.deliv3": "Fotorealistische renders",
@@ -392,6 +394,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     if (stepEls[index]) {
       stepEls[index].scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  }
+
+  // Template binding instead of an inline onerror, which the CSP blocks.
+  hideBrokenImage(event: Event): void {
+    (event.target as HTMLElement).style.display = 'none';
   }
 
   // Form & File Handling
@@ -710,6 +717,14 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     const warmEl = document.getElementById('fx-warm');
     if (gridEl) gridEl.style.opacity = p.grid.toString();
     if (warmEl) warmEl.style.opacity = p.warm.toString();
+
+    // The last step whose top has passed the middle of the screen is the current one.
+    const steps = this.stepsContainerRef.nativeElement.querySelectorAll('.step') as NodeListOf<HTMLElement>;
+    let active = -1;
+    steps.forEach((step, i) => {
+      if (step.getBoundingClientRect().top <= vh / 2) active = i;
+    });
+    this.activeSection.set(active);
 
     const cards = this.stepsContainerRef.nativeElement.querySelectorAll('.step-card') as NodeListOf<HTMLElement>;
     cards.forEach(card => {
