@@ -94,8 +94,14 @@ Frontend
 ## Phase 8 — Styling
 
 To be defined. Known content gaps:
-- [ ] Real portfolio and before/after images (now placeholders under `portfolio/`)
-- [ ] Real contact address instead of `you@yourstudio.com` on the homepage
+- [x] Real portfolio and before/after images (now placeholders under `portfolio/`)
+- [x] Real contact address instead of `you@yourstudio.com` on the homepage
+- [x] Input blocks (like show password) needs to keep having the same style as all the other input blocks. It currently returns to default style (no style).
+- [x] Right hand sided navigation (the house icon with buttons below it) need to be highlighted depending on which part of the home page you are on
+- [x] Admin dashboard: remove the duplicate log-out button (the nav has one)
+- [x] Order number per commission (`AS-2026-0001`), shown to client and admin and in the e-mails
+- [x] Commission cards in portal and admin: collapsible, with grouped details (client, piece, description, notes, files)
+- [x] Clients/klanten instead of customers
 
 ## Phase 9 — Security review
 

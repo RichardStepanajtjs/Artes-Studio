@@ -86,10 +86,12 @@ de planning in `docs/ROADMAP.md`. Controleer in de code voor je erop bouwt.
 - Auth: JWT via `POST /users/login`. Beveilig routes met `@UseGuards(JwtAuthGuard, RolesGuard)`,
   `@Roles('admin')` en `@CurrentUser()` uit `src/auth/`. Admin-account wordt aangemaakt uit
   `ADMIN_EMAIL`/`ADMIN_PASSWORD` als het nog niet bestaat. Frontend: `LoginService` +
-  `authInterceptor`; de nav toont admins "Customers" (`/admin`), anderen "Commissions" (`/portal`).
+  `authInterceptor`; de nav toont admins "Clients" (`/admin`), anderen "Commissions" (`/portal`).
 - Commissions: eigenaar of admin mag lezen (anders 404), alleen admin wijzigt status of
   verwijdert. Referentiebestanden: regels en limieten in `src/commissions/reference-files.ts`,
   opslag in `UPLOAD_DIR` (Docker-volume `uploads`, eigendom van de `node`-gebruiker).
+  Ordernummer `AS-<jaar>-<volgnr>` wordt bij aanmaken gezet via de `counters`-collectie
+  (`schemas/counter.schema.ts`); oudere commissions hebben er geen.
 - Stuktype en metaal: opgeslagen als Engelse string, vertaald via `PIECE_TYPE_LABELS` /
   `METAL_LABELS` in `Frontend/src/app/models/commission.model.ts`.
 - E-mail: `MailService` (`src/mail/`) via SMTP uit `.env`; fouten worden gelogd en laten de

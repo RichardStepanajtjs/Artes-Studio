@@ -52,7 +52,7 @@ Traefik.
   "forgot password" (the mail arrives in Mailpit).
 - **Client:** sign up on `/auth/login`.
 
-After login, admins land on `/admin` and clients on `/portal`; the nav shows *Customers* or
+After login, admins land on `/admin` and clients on `/portal`; the nav shows *Clients* or
 *Commissions* accordingly.
 
 ## Configuration
