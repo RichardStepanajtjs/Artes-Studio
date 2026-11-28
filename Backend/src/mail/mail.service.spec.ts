@@ -45,6 +45,22 @@ describe('MailService', () => {
     });
   });
 
+  it('sets Reply-To when MAIL_REPLY_TO is set', async () => {
+    const service = await createService({
+      SMTP_HOST: 'mailpit',
+      MAIL_FROM: 'Artes <noreply@example.com>',
+      MAIL_REPLY_TO: 'info@example.com',
+    });
+
+    await service.send(message);
+
+    expect(sendMail).toHaveBeenCalledWith({
+      from: 'Artes <noreply@example.com>',
+      replyTo: 'info@example.com',
+      ...message,
+    });
+  });
+
   it('does not create a transport without SMTP_HOST', async () => {
     const service = await createService({});
 

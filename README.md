@@ -69,6 +69,7 @@ The backend validates them at start-up and refuses to start when something requi
 | `UPLOAD_DIR` | no | set to `/data/uploads` (a Docker volume) by compose |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | no | without `SMTP_HOST` no mail is sent; locally Mailpit (`mailpit:1025`) |
 | `MAIL_FROM`, `ADMIN_NOTIFY_EMAIL`, `APP_URL` | no | sender, admin notification address, base URL for links |
+| `MAIL_REPLY_TO` | no | Reply-To on all mails (e.g. the contact inbox); without it replies go to `MAIL_FROM` |
 
 Production adds `DOMAIN`, `ACME_EMAIL`, `MONGO_INITDB_ROOT_*` and `MONGO_APP_*`; see
 [`docs/DEPLOY.md`](docs/DEPLOY.md).

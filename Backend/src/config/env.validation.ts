@@ -12,6 +12,7 @@ export interface EnvironmentVariables {
   SMTP_USER?: string;
   SMTP_PASS?: string;
   MAIL_FROM: string;
+  MAIL_REPLY_TO?: string;
   ADMIN_NOTIFY_EMAIL?: string;
   APP_URL: string;
 }
@@ -77,6 +78,8 @@ export function validateEnv(
   const mailFrom =
     (config.MAIL_FROM as string | undefined) ||
     'Artes Studio <no-reply@artesstudio.traefik.me>';
+  // Optional contact inbox for replies to mails sent from MAIL_FROM.
+  const mailReplyTo = (config.MAIL_REPLY_TO as string | undefined) || undefined;
   // Receives new-commission notifications; falls back to the admin account.
   const adminNotifyEmail =
     (config.ADMIN_NOTIFY_EMAIL as string | undefined) || adminEmail;
@@ -110,6 +113,7 @@ export function validateEnv(
     SMTP_USER: smtpUser,
     SMTP_PASS: smtpPass,
     MAIL_FROM: mailFrom,
+    MAIL_REPLY_TO: mailReplyTo,
     ADMIN_NOTIFY_EMAIL: adminNotifyEmail,
     APP_URL: appUrl,
   };

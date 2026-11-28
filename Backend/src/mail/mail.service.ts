@@ -12,10 +12,12 @@ export interface MailMessage extends MailContent {
 export class MailService {
   private readonly logger = new Logger(MailService.name);
   private readonly from: string;
+  private readonly replyTo?: string;
   private readonly transporter?: Transporter;
 
   constructor(config: ConfigService<EnvironmentVariables, true>) {
     this.from = config.get('MAIL_FROM', { infer: true });
+    this.replyTo = config.get('MAIL_REPLY_TO', { infer: true });
     const host = config.get('SMTP_HOST', { infer: true });
     if (!host) {
       this.logger.warn('SMTP_HOST is not set; e-mails will not be sent');
@@ -39,7 +41,11 @@ export class MailService {
       return;
     }
     try {
-      await this.transporter.sendMail({ from: this.from, ...message });
+      await this.transporter.sendMail({
+        from: this.from,
+        ...(this.replyTo && { replyTo: this.replyTo }),
+        ...message,
+      });
     } catch (error) {
       this.logger.error(
         `Could not send "${message.subject}" to ${message.to}: ${String(error)}`,
