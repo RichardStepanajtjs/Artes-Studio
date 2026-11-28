@@ -35,6 +35,18 @@ backend. MongoDB is only reachable on an internal Docker network.
 Create an `A` record (and `AAAA` for IPv6) for the domain pointing to the VPS. Let's Encrypt
 can only issue the certificate once this resolves to the server and port 443 is open.
 
+### E-mail (Resend)
+
+The backend sends its own mails over SMTP; [Resend](https://resend.com) only delivers them.
+
+1. Create a Resend account and add the domain under *Domains*.
+2. Add the DNS records Resend shows: DKIM (`TXT` on `resend._domainkey`) and SPF (`MX` and
+   `TXT` on the `send` subdomain). Optionally add DMARC: `TXT` on `_dmarc` with
+   `v=DMARC1; p=none;`.
+3. Wait until the domain shows *Verified*.
+4. Create an API key with *Sending access* only, restricted to this domain. It is the SMTP
+   password in the next step.
+
 ## 3. Configuration
 
 ```bash
@@ -57,7 +69,13 @@ Fill in `.env`. Production-specific values:
 | `MONGODB_URI` | `mongodb://<MONGO_APP_USER>:<MONGO_APP_PASSWORD>@database:27017/<MONGO_APP_DB>?authSource=<MONGO_APP_DB>` |
 | `JWT_SECRET` | `openssl rand -base64 48` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | first admin account (created on first start) |
-| `SMTP_*`, `MAIL_FROM`, `ADMIN_NOTIFY_EMAIL` | real SMTP provider |
+| `SMTP_HOST` | `smtp.resend.com` |
+| `SMTP_PORT` / `SMTP_SECURE` | `587` / `false` (STARTTLS; Hetzner Cloud blocks outgoing 25 and 465) |
+| `SMTP_USER` | `resend` |
+| `SMTP_PASS` | the Resend API key |
+| `MAIL_FROM` | an address on the verified domain, e.g. `Artes Studio <noreply@<DOMAIN>>` |
+| `MAIL_REPLY_TO` | contact inbox that receives replies, e.g. `info@<DOMAIN>` |
+| `ADMIN_NOTIFY_EMAIL` | inbox that receives new-commission notices, e.g. `info@<DOMAIN>` |
 
 Generate every password with `openssl rand -base64 32`. URL-encode the app password in
 `MONGODB_URI` if it contains `/`, `+` or `=` (or generate it with `openssl rand -hex 32`).
@@ -127,3 +145,5 @@ Test a restore on a scratch server now and then; an untested backup is not a bac
 - Port 8080 and the Traefik dashboard are not reachable; MongoDB is not reachable from outside.
 - Log in as admin, create a commission as a client, upload a file, change its status, and
   check that both e-mails arrive.
+- Request a password reset; the mail arrives and is not in spam. The Resend dashboard
+  (*Emails*) shows all mails as delivered.
