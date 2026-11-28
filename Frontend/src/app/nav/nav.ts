@@ -29,7 +29,7 @@ export class NavComponent {
     en: {
       "nav.startCommission": "Start design",
       "nav.pricing": "Pricing",
-      "nav.customers": "Customers",
+      "nav.clients": "Clients",
       "nav.commissions": "Commissions",
       "nav.logout": "Log out",
       "nav.toggleTheme": "Toggle light and dark theme"
@@ -37,7 +37,7 @@ export class NavComponent {
     nl: {
       "nav.startCommission": "Start ontwerp",
       "nav.pricing": "Tarieven",
-      "nav.customers": "Klanten",
+      "nav.clients": "Klanten",
       "nav.commissions": "Opdrachten",
       "nav.logout": "Uitloggen",
       "nav.toggleTheme": "Wissel tussen licht en donker thema"
@@ -51,7 +51,7 @@ export class NavComponent {
   // Logged-out visitors also get the portal link; loginGuard sends them to login first.
   accountLink = computed(() =>
     this.loginService.isAdmin()
-      ? { path: '/admin', key: 'nav.customers' as const }
+      ? { path: '/admin', key: 'nav.clients' as const }
       : { path: '/portal', key: 'nav.commissions' as const }
   );
 

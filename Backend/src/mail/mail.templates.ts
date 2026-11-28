@@ -52,6 +52,7 @@ export function newCommissionMail(
 ): MailContent {
   const details = (labels: string[]): string[] =>
     [
+      commission.orderNumber,
       commission.name,
       commission.studio,
       commission.email,
@@ -63,16 +64,32 @@ export function newCommissionMail(
       .filter(Boolean);
 
   return bilingual(
-    `New commission / Nieuwe commissie: ${commission.name}`,
+    `New commission / Nieuwe commissie: ${commission.orderNumber} · ${commission.name}`,
     [
       'A new commission has been submitted.',
-      ...details(['Name', 'Studio', 'E-mail', 'Phone', 'Piece', 'Metal']),
+      ...details([
+        'Order',
+        'Name',
+        'Studio',
+        'E-mail',
+        'Phone',
+        'Piece',
+        'Metal',
+      ]),
       commission.description,
       { href: adminUrl },
     ],
     [
       'Er is een nieuwe commissie ingediend.',
-      ...details(['Naam', 'Studio', 'E-mail', 'Telefoon', 'Stuk', 'Metaal']),
+      ...details([
+        'Order',
+        'Naam',
+        'Studio',
+        'E-mail',
+        'Telefoon',
+        'Stuk',
+        'Metaal',
+      ]),
       { href: adminUrl },
     ],
   );
@@ -83,17 +100,19 @@ export function statusChangedMail(
   portalUrl: string,
 ): MailContent {
   const piece = commission.pieceType ? ` (${commission.pieceType})` : '';
+  // Commissions created before order numbers existed have none.
+  const order = commission.orderNumber ? ` ${commission.orderNumber}` : '';
   return bilingual(
-    'Commission update / Update van je commissie',
+    `Commission update / Update van je commissie${order}`,
     [
       `Hello ${commission.name},`,
-      `The status of your commission${piece} is now: ${STATUS_LABELS.en[commission.status]}.`,
+      `The status of your commission${order}${piece} is now: ${STATUS_LABELS.en[commission.status]}.`,
       'You can follow your commissions in your account:',
       { href: portalUrl },
     ],
     [
       `Hallo ${commission.name},`,
-      `De status van je commissie${piece} is nu: ${STATUS_LABELS.nl[commission.status]}.`,
+      `De status van je commissie${order}${piece} is nu: ${STATUS_LABELS.nl[commission.status]}.`,
       'Je kunt je commissies volgen in je account:',
       { href: portalUrl },
     ],

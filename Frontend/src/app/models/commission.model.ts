@@ -77,6 +77,8 @@ export interface Commission {
   _id: string;
   owner: string;
   status: CommissionStatus;
+  // Missing on commissions created before order numbers existed.
+  orderNumber?: string;
   name: string;
   studio?: string;
   email: string;

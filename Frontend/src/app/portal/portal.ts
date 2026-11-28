@@ -46,7 +46,18 @@ export class PortalComponent implements OnInit {
       "portal.submitted": "Submitted",
       "portal.newDesign": "Start a new design",
       "portal.download": "Download",
-      "portal.downloadFailed": "The file could not be downloaded. Please try again."
+      "portal.downloadFailed": "The file could not be downloaded. Please try again.",
+      "portal.piece": "Your piece",
+      "portal.orderNumber": "Order number",
+      "portal.type": "Type",
+      "portal.metal": "Metal",
+      "portal.size": "Size",
+      "portal.centerStone": "Center stone",
+      "portal.accentStones": "Accent stones",
+      "portal.deadline": "Needed by",
+      "portal.description": "Description",
+      "portal.notes": "Notes",
+      "portal.files": "Reference files"
     },
     nl: {
       "portal.eyebrow": "Klantenportaal",
@@ -58,7 +69,18 @@ export class PortalComponent implements OnInit {
       "portal.submitted": "Ingestuurd",
       "portal.newDesign": "Start een nieuw ontwerp",
       "portal.download": "Download",
-      "portal.downloadFailed": "Het bestand kon niet gedownload worden. Probeer opnieuw."
+      "portal.downloadFailed": "Het bestand kon niet gedownload worden. Probeer opnieuw.",
+      "portal.piece": "Jouw stuk",
+      "portal.orderNumber": "Ordernummer",
+      "portal.type": "Type",
+      "portal.metal": "Metaal",
+      "portal.size": "Maat",
+      "portal.centerStone": "Middensteen",
+      "portal.accentStones": "Bijstenen",
+      "portal.deadline": "Nodig tegen",
+      "portal.description": "Omschrijving",
+      "portal.notes": "Opmerkingen",
+      "portal.files": "Referentiebestanden"
     }
   } as const;
 
@@ -88,6 +110,21 @@ export class PortalComponent implements OnInit {
         this.loadFailed.set(true);
         this.loading.set(false);
       }
+    });
+  }
+
+  // Cards start collapsed; several can be open at once.
+  private openIds = signal<ReadonlySet<string>>(new Set());
+
+  isOpen(id: string): boolean {
+    return this.openIds().has(id);
+  }
+
+  toggle(id: string): void {
+    this.openIds.update(ids => {
+      const next = new Set(ids);
+      if (!next.delete(id)) next.add(id);
+      return next;
     });
   }
 

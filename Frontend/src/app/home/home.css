@@ -338,23 +338,16 @@ main { position: relative; z-index: 10; }
   user-select: none;
   margin: 0 auto;
 }
-.compare-base, .compare-overlay-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
+.compare-layer {
+  position: absolute; inset: 0;
+  background: var(--ink-2);
 }
-.compare-base img, .compare-overlay-inner img {
+.compare-layer img {
+  position: absolute; inset: 0;
   width: 100%; height: 100%;
   object-fit: cover;
   display: block;
   pointer-events: none;
-}
-.compare-overlay {
-  position: absolute;
-  top: 0; left: 0;
-  height: 100%;
-  width: 50%;
-  overflow: hidden;
 }
 .compare-handle {
   position: absolute;

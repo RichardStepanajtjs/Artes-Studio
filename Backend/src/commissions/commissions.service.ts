@@ -30,6 +30,7 @@ import {
   CommissionStatus,
   ReferenceFile,
 } from './schemas/commissions.schema.js';
+import { Counter } from './schemas/counter.schema.js';
 
 type StoredReferenceFile = ReferenceFile & { _id: { toString(): string } };
 
@@ -42,6 +43,7 @@ export class CommissionsService {
 
   constructor(
     @InjectModel(Commission.name) private readonly model: Model<Commission>,
+    @InjectModel(Counter.name) private readonly counters: Model<Counter>,
     config: ConfigService<EnvironmentVariables, true>,
     private readonly mail: MailService,
   ) {
@@ -54,7 +56,11 @@ export class CommissionsService {
     dto: CreateCommissionDto,
     user: AuthUser,
   ): Promise<CommissionDocument> {
-    const commission = await this.model.create({ ...dto, owner: user.id });
+    const commission = await this.model.create({
+      ...dto,
+      owner: user.id,
+      orderNumber: await this.nextOrderNumber(),
+    });
     if (this.adminNotifyEmail) {
       void this.mail.send({
         to: this.adminNotifyEmail,
@@ -188,6 +194,20 @@ export class CommissionsService {
       throw new NotFoundException('File not found');
     }
     return { file, stream: createReadStream(filePath) };
+  }
+
+  // Sequential per year (AS-2026-0001); the counter update is atomic, so
+  // simultaneous submissions never get the same number.
+  private async nextOrderNumber(): Promise<string> {
+    const year = new Date().getFullYear();
+    const counter = await this.counters
+      .findOneAndUpdate(
+        { _id: `commission-${year}` },
+        { $inc: { seq: 1 } },
+        { upsert: true, returnDocument: 'after' },
+      )
+      .exec();
+    return `AS-${year}-${String(counter.seq).padStart(4, '0')}`;
   }
 
   // basename() guards against path traversal, even though storedName is ours.

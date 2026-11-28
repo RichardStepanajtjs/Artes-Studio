@@ -11,6 +11,7 @@ import { AuthUser } from '../auth/auth-user.interface.js';
 import { MailService } from '../mail/mail.service.js';
 import { CommissionsService } from './commissions.service.js';
 import { Commission } from './schemas/commissions.schema.js';
+import { Counter } from './schemas/counter.schema.js';
 
 const ownerId = new Types.ObjectId().toString();
 const commissionId = new Types.ObjectId().toString();
@@ -71,6 +72,7 @@ async function uploaded(
 describe('CommissionsService', () => {
   let service: CommissionsService;
   let model: Record<string, any>;
+  let counters: Record<string, any>;
   const mail = { send: vi.fn() };
 
   beforeEach(async () => {
@@ -89,10 +91,14 @@ describe('CommissionsService', () => {
       findByIdAndUpdate: vi.fn(),
       findByIdAndDelete: vi.fn(),
     };
+    counters = {
+      findOneAndUpdate: vi.fn().mockReturnValue(exec({ seq: 7 })),
+    };
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         CommissionsService,
         { provide: getModelToken(Commission.name), useValue: model },
+        { provide: getModelToken(Counter.name), useValue: counters },
         {
           provide: ConfigService,
           useValue: { get: (key: string) => env[key] },
@@ -112,6 +118,23 @@ describe('CommissionsService', () => {
 
     expect(model.create).toHaveBeenCalledWith(
       expect.objectContaining({ owner: ownerId }),
+    );
+  });
+
+  it('gives a new commission the next order number of this year', async () => {
+    await service.create(
+      { name: 'A', email: 'a@example.com', phone: '1', description: 'Ring' },
+      owner,
+    );
+
+    const year = new Date().getFullYear();
+    expect(counters.findOneAndUpdate).toHaveBeenCalledWith(
+      { _id: `commission-${year}` },
+      { $inc: { seq: 1 } },
+      expect.objectContaining({ upsert: true }),
+    );
+    expect(model.create).toHaveBeenCalledWith(
+      expect.objectContaining({ orderNumber: `AS-${year}-0007` }),
     );
   });
 

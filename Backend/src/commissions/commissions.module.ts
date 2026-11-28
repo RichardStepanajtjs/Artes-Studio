@@ -7,11 +7,13 @@ import { CommissionsController } from './commissions.controller.js';
 import { CommissionsService } from './commissions.service.js';
 import { multerOptions } from './reference-files.js';
 import { Commission, CommissionSchema } from './schemas/commissions.schema.js';
+import { Counter, CounterSchema } from './schemas/counter.schema.js';
 
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: Commission.name, schema: CommissionSchema },
+      { name: Counter.name, schema: CounterSchema },
     ]),
     MulterModule.registerAsync({
       inject: [ConfigService],
