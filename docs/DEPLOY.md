@@ -70,11 +70,12 @@ Fill in `.env`. Production-specific values:
 | `JWT_SECRET` | `openssl rand -base64 48` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | first admin account (created on first start) |
 | `SMTP_HOST` | `smtp.resend.com` |
-| `SMTP_PORT` / `SMTP_SECURE` | `465` / `true` |
+| `SMTP_PORT` / `SMTP_SECURE` | `587` / `false` (STARTTLS; Hetzner Cloud blocks outgoing 25 and 465) |
 | `SMTP_USER` | `resend` |
 | `SMTP_PASS` | the Resend API key |
-| `MAIL_FROM` | an address on the verified domain, e.g. `Artes Studio <no-reply@<DOMAIN>>` |
-| `ADMIN_NOTIFY_EMAIL` | inbox that receives new-commission notices |
+| `MAIL_FROM` | an address on the verified domain, e.g. `Artes Studio <noreply@<DOMAIN>>` |
+| `MAIL_REPLY_TO` | contact inbox that receives replies, e.g. `info@<DOMAIN>` |
+| `ADMIN_NOTIFY_EMAIL` | inbox that receives new-commission notices, e.g. `info@<DOMAIN>` |
 
 Generate every password with `openssl rand -base64 32`. URL-encode the app password in
 `MONGODB_URI` if it contains `/`, `+` or `=` (or generate it with `openssl rand -hex 32`).
