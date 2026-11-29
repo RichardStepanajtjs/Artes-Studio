@@ -11,13 +11,38 @@ backend. MongoDB is only reachable on an internal Docker network.
 | `mongo/init-mongo.js` | creates the least-privilege app user on first start |
 | `scripts/backup-mongo.sh` | daily backup of the database and uploads |
 
+## 0. Hosting at Hetzner
+
+Everything runs at Hetzner, split over two products:
+
+| Product | Console | Used for |
+|---|---|---|
+| Hetzner Cloud server | [console.hetzner.cloud](https://console.hetzner.cloud) | the whole app (Docker) |
+| Webhosting S + domain | [konsoleH](https://konsoleh.hetzner.com) | domain, DNS and the mailboxes `info@` and `noreply@` |
+
+The web space and PHP of the webhosting plan are not used; it only provides the domain, DNS
+and mail. Registering the domain together with the webhosting plan avoids the extra fee for an
+external domain.
+
 ## 1. Server
 
-- Ubuntu 24.04 LTS (or similar), 2 GB RAM, 20 GB disk is enough to start.
+Create the server in the Cloud Console:
+
+- Type: shared vCPU with 4 GB RAM (the frontend is built on the server; 2 GB is tight).
+- Location: Falkenstein or Nuremberg. Image: Ubuntu 24.04.
+- Add your SSH public key, enable *Backups*, and attach a **Firewall** that allows inbound
+  TCP 22, 80 and 443 only (outbound stays open).
+
+Hetzner Cloud blocks outgoing ports 25 and 465; mail therefore uses port 587 (section 3).
+
+On the server:
+
 - Install Docker Engine and the compose plugin: https://docs.docker.com/engine/install/
 - Create a non-root user in the `docker` group and log in over SSH with a key only
   (`PasswordAuthentication no` in `/etc/ssh/sshd_config`).
-- Firewall: allow only SSH, HTTP and HTTPS.
+- Enable automatic security updates: `sudo apt install unattended-upgrades` and
+  `sudo dpkg-reconfigure -plow unattended-upgrades`.
+- Host firewall as a second layer:
 
   ```bash
   sudo ufw default deny incoming
@@ -28,24 +53,37 @@ backend. MongoDB is only reachable on an internal Docker network.
   ```
 
   Docker-published ports bypass ufw, so publish nothing except Traefik's 80/443 (the compose
-  files already do this).
+  files already do this). The Cloud Firewall above does apply to them.
 
-## 2. DNS
+## 2. Domain, DNS and mail
 
-Create an `A` record (and `AAAA` for IPv6) for the domain pointing to the VPS. Let's Encrypt
-can only issue the certificate once this resolves to the server and port 443 is open.
+### DNS
 
-### E-mail (Resend)
+konsoleH creates the DNS zone for the domain and points it at the webhosting plan. Change only
+the web records to the Cloud server and keep the mail records:
 
-The backend sends its own mails over SMTP; [Resend](https://resend.com) only delivers them.
+| Record | Value |
+|---|---|
+| `A` for `@` (and `www` if present) | IPv4 of the Cloud server |
+| `AAAA` for `@` | IPv6 of the Cloud server (or delete the record) |
+| `MX` | unchanged (Hetzner mail) |
+| SPF (`TXT` on `@`) | unchanged; if missing, use the value konsoleH suggests |
+| DKIM | enable DKIM for the domain in konsoleH; it adds the `TXT` record |
+| DMARC (`TXT` on `_dmarc`) | `v=DMARC1; p=none; rua=mailto:info@<DOMAIN>` |
 
-1. Create a Resend account and add the domain under *Domains*.
-2. Add the DNS records Resend shows: DKIM (`TXT` on `resend._domainkey`) and SPF (`MX` and
-   `TXT` on the `send` subdomain). Optionally add DMARC: `TXT` on `_dmarc` with
-   `v=DMARC1; p=none;`.
-3. Wait until the domain shows *Verified*.
-4. Create an API key with *Sending access* only, restricted to this domain. It is the SMTP
-   password in the next step.
+Let's Encrypt can only issue the certificate once `A`/`AAAA` resolve to the server and port 443
+is open. Check with `nslookup <DOMAIN>`. After a few weeks without delivery problems, raise
+DMARC to `p=quarantine`.
+
+### Mailboxes
+
+Create two mailboxes in konsoleH:
+
+- `info@<DOMAIN>`: the contact inbox; receives replies and new-commission notices.
+- `noreply@<DOMAIN>`: only used by the backend to log in to SMTP. Give it a long random
+  password (`openssl rand -base64 32`).
+
+The SMTP host for these mailboxes is shown in konsoleH (usually `mail.your-server.de`).
 
 ## 3. Configuration
 
@@ -62,23 +100,30 @@ Fill in `.env`. Production-specific values:
 | Variable | Value |
 |---|---|
 | `DOMAIN` | e.g. `artesstudio.com` |
-| `ACME_EMAIL` | address for Let's Encrypt expiry notices |
+| `ACME_EMAIL` | address for Let's Encrypt expiry notices, e.g. `info@<DOMAIN>` |
 | `APP_URL` | `https://<DOMAIN>` (used in e-mail links) |
 | `MONGO_INITDB_ROOT_USERNAME` / `_PASSWORD` | root user, only used for backups/maintenance |
 | `MONGO_APP_DB` / `MONGO_APP_USER` / `MONGO_APP_PASSWORD` | the backend's database user |
 | `MONGODB_URI` | `mongodb://<MONGO_APP_USER>:<MONGO_APP_PASSWORD>@database:27017/<MONGO_APP_DB>?authSource=<MONGO_APP_DB>` |
 | `JWT_SECRET` | `openssl rand -base64 48` |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` | first admin account (created on first start) |
-| `SMTP_HOST` | `smtp.resend.com` |
+| `SMTP_HOST` | SMTP host from konsoleH, usually `mail.your-server.de` |
 | `SMTP_PORT` / `SMTP_SECURE` | `587` / `false` (STARTTLS; Hetzner Cloud blocks outgoing 25 and 465) |
-| `SMTP_USER` | `resend` |
-| `SMTP_PASS` | the Resend API key |
-| `MAIL_FROM` | an address on the verified domain, e.g. `Artes Studio <noreply@<DOMAIN>>` |
-| `MAIL_REPLY_TO` | contact inbox that receives replies, e.g. `info@<DOMAIN>` |
-| `ADMIN_NOTIFY_EMAIL` | inbox that receives new-commission notices, e.g. `info@<DOMAIN>` |
+| `SMTP_USER` | `noreply@<DOMAIN>` |
+| `SMTP_PASS` | password of the `noreply@` mailbox |
+| `MAIL_FROM` | `Artes Studio <noreply@<DOMAIN>>` (must match `SMTP_USER`) |
+| `MAIL_REPLY_TO` | `info@<DOMAIN>` |
+| `ADMIN_NOTIFY_EMAIL` | `info@<DOMAIN>` |
 
 Generate every password with `openssl rand -base64 32`. URL-encode the app password in
 `MONGODB_URI` if it contains `/`, `+` or `=` (or generate it with `openssl rand -hex 32`).
+
+### Alternative: a transactional mail provider
+
+If mails from the Hetzner mailbox land in spam, switch only the `SMTP_*` values to a provider
+such as [Resend](https://resend.com) (`smtp.resend.com`, port `587`, user `resend`, an API key
+as password) after verifying the domain and adding its DKIM/SPF records. No code change is
+needed.
 
 ## 4. First start
 
@@ -110,6 +155,7 @@ Update Traefik the same way with `Traefik/traefik.prod.yml` after changing its i
 
 ## 6. Backups
 
+Hetzner Cloud *Backups* (section 1) keep daily snapshots of the whole server. On top of that,
 `scripts/backup-mongo.sh` writes `mongo-<timestamp>.archive.gz` (a `mongodump` of all databases)
 and `uploads-<timestamp>.tar.gz` (the reference files) to `/var/backups/artes` and deletes files
 older than 14 days. `BACKUP_DIR` and `RETENTION_DAYS` override the defaults.
@@ -121,8 +167,8 @@ crontab -e
 ```
 
 Backups on the same server do not survive losing the server. Copy them off-site regularly,
-for example with `rclone sync /var/backups/artes remote:artes-backups` in the same cron line,
-or download them with `scp`.
+for example with `rclone sync /var/backups/artes remote:artes-backups` in the same cron line
+(a Hetzner Storage Box works as remote), or download them with `scp`.
 
 ### Restore
 
@@ -144,6 +190,8 @@ Test a restore on a scratch server now and then; an untested backup is not a bac
 - Response headers include `Strict-Transport-Security` and `Content-Security-Policy`.
 - Port 8080 and the Traefik dashboard are not reachable; MongoDB is not reachable from outside.
 - Log in as admin, create a commission as a client, upload a file, change its status, and
-  check that both e-mails arrive.
-- Request a password reset; the mail arrives and is not in spam. The Resend dashboard
-  (*Emails*) shows all mails as delivered.
+  check that both e-mails arrive (the new-commission notice in `info@`).
+- Request a password reset to the address shown on [mail-tester.com](https://www.mail-tester.com);
+  aim for 9/10 or higher (SPF, DKIM and DMARC pass).
+- Reply to a mail from `noreply@`; the reply arrives in `info@`. A mail sent to `info@` from
+  outside arrives too.

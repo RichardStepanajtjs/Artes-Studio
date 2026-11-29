@@ -94,7 +94,7 @@ de planning in `docs/ROADMAP.md`. Controleer in de code voor je erop bouwt.
   (`schemas/counter.schema.ts`); oudere commissions hebben er geen.
 - Stuktype en metaal: opgeslagen als Engelse string, vertaald via `PIECE_TYPE_LABELS` /
   `METAL_LABELS` in `Frontend/src/app/models/commission.model.ts`.
-- E-mail: `MailService` (`src/mail/`) via SMTP uit `.env` (productie: Resend), afzender
+- E-mail: `MailService` (`src/mail/`) via SMTP uit `.env` (productie: Hetzner-mailbox `noreply@`), afzender
   `MAIL_FROM`, optioneel Reply-To `MAIL_REPLY_TO`; fouten worden gelogd en laten de
   request nooit falen. Lokaal vangt Mailpit alles op. Mails zijn tweetalig
   (`src/mail/mail.templates.ts`): wachtwoord-reset (token 1 uur, alleen de hash in de database),
