@@ -72,6 +72,7 @@ export class UsersService implements OnApplicationBootstrap {
       sub: data.id,
       email: data.email,
       role: data.role,
+      ver: user.tokenVersion ?? 0,
     };
     return {
       success: true,
@@ -110,7 +111,8 @@ export class UsersService implements OnApplicationBootstrap {
     const appUrl = this.config.get('APP_URL', { infer: true });
     void this.mail.send({
       to: user.email,
-      ...passwordResetMail(`${appUrl}/auth/login?reset=${token}`),
+      // In the fragment, so the token never reaches server or proxy logs.
+      ...passwordResetMail(`${appUrl}/auth/login#reset=${token}`),
     });
   }
 
@@ -125,6 +127,8 @@ export class UsersService implements OnApplicationBootstrap {
         {
           passwordHash: await bcrypt.hash(dto.password, BCRYPT_COST),
           $unset: { resetTokenHash: 1, resetTokenExpires: 1 },
+          // Logs out every session that used the old password.
+          $inc: { tokenVersion: 1 },
         },
       )
       .exec();

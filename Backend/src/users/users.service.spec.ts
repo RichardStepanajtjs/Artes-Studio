@@ -114,6 +114,7 @@ describe('UsersService', () => {
         sub: 'user-1',
         email: 'jeweller@example.com',
         role: 'user',
+        ver: 0,
       });
     });
 
@@ -183,7 +184,7 @@ describe('UsersService', () => {
       await service.requestPasswordReset('Jeweller@Example.com');
 
       const link: string = mail.send.mock.calls[0][0].text.match(
-        /https:\/\/example\.com\/auth\/login\?reset=([0-9a-f]{64})/,
+        /https:\/\/example\.com\/auth\/login#reset=([0-9a-f]{64})/,
       )[0];
       const token = link.split('reset=')[1];
       const [filter, update] = model.updateOne.mock.calls[0];
@@ -227,6 +228,98 @@ describe('UsersService', () => {
       await expect(
         service.setNewPassword({ token: 'b'.repeat(64), password: 'whatever' }),
       ).rejects.toBeInstanceOf(BadRequestException);
+    });
+
+    it('invalidates existing sessions when the password is reset', async () => {
+      model.findOneAndUpdate.mockReturnValue(query(doc()));
+
+      await service.setNewPassword({ token: 'a'.repeat(64), password: 'pw' });
+
+      expect(model.findOneAndUpdate.mock.calls[0][1].$inc).toEqual({
+        tokenVersion: 1,
+      });
+    });
+
+    it('lets a reset link expire after exactly one hour', async () => {
+      env = { APP_URL: 'https://example.com' };
+      model.findOne.mockReturnValue(query(doc({ _id: 'user-1' })));
+      const before = Date.now();
+
+      await service.requestPasswordReset('jeweller@example.com');
+
+      const expires = model.updateOne.mock.calls[0][1].resetTokenExpires;
+      const ttl = expires.getTime() - before;
+      expect(ttl).toBeGreaterThanOrEqual(60 * 60 * 1000);
+      expect(ttl).toBeLessThan(60 * 60 * 1000 + 5000);
+    });
+
+    it('puts the token in the URL fragment, never in the query string', async () => {
+      env = { APP_URL: 'https://example.com' };
+      model.findOne.mockReturnValue(query(doc({ _id: 'user-1' })));
+
+      await service.requestPasswordReset('jeweller@example.com');
+
+      const { text, html } = mail.send.mock.calls[0][0];
+      expect(text).not.toContain('?reset=');
+      expect(html).not.toContain('?reset=');
+      expect(text).toContain('/auth/login#reset=');
+    });
+  });
+
+  describe('other paths', () => {
+    it('looks up the normalised e-mail with the password hash selected', async () => {
+      const q = query(doc());
+      model.findOne.mockReturnValue(q);
+
+      await service.login({
+        email: ' Jeweller@Example.COM ',
+        password: 'correct-password',
+      });
+
+      expect(model.findOne).toHaveBeenCalledWith({
+        email: 'jeweller@example.com',
+      });
+      expect(q.select).toHaveBeenCalledWith('+passwordHash');
+    });
+
+    it('still runs a bcrypt compare for an unknown e-mail (timing)', async () => {
+      model.findOne.mockReturnValue(query(null));
+      const compare = vi.spyOn(bcrypt, 'compare');
+
+      await expect(
+        service.login({ email: 'nobody@example.com', password: 'whatever' }),
+      ).rejects.toBeInstanceOf(UnauthorizedException);
+      expect(compare).toHaveBeenCalledTimes(1);
+      compare.mockRestore();
+    });
+
+    it('signs the current token version into the JWT', async () => {
+      model.findOne.mockReturnValue(query(doc({ tokenVersion: 3 })));
+
+      await service.login({
+        email: 'jeweller@example.com',
+        password: 'correct-password',
+      });
+
+      expect(jwtService.signAsync).toHaveBeenLastCalledWith(
+        expect.objectContaining({ ver: 3 }),
+      );
+    });
+
+    it('rejects an unknown user id with 401', async () => {
+      model.findById.mockReturnValue(query(null));
+
+      await expect(service.findById('missing')).rejects.toBeInstanceOf(
+        UnauthorizedException,
+      );
+    });
+
+    it('rethrows database errors other than a duplicate e-mail', async () => {
+      model.create.mockRejectedValue(new Error('connection lost'));
+
+      await expect(
+        service.signup({ email: 'a@example.com', password: 'long-password' }),
+      ).rejects.toThrow('connection lost');
     });
   });
 });

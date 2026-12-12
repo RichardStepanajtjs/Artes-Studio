@@ -24,6 +24,10 @@ export class User {
 
   @Prop({ select: false })
   resetTokenExpires?: Date;
+
+  // Stored in every JWT; raising it (password reset) invalidates older tokens.
+  @Prop({ default: 0 })
+  tokenVersion: number;
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
