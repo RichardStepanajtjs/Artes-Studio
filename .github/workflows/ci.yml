@@ -67,6 +67,30 @@ jobs:
           done
           echo "Backend did not become healthy:"; cat app.log; exit 1
 
+  # HTTP-level tests: auth, roles, validation, upload rules, and the full app against MongoDB.
+  backend-e2e:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Backend
+    services:
+      mongo:
+        image: mongo:8.3
+        ports:
+          - 27017:27017
+    env:
+      MONGODB_URI: mongodb://127.0.0.1:27017/artes-e2e
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: Backend/package-lock.json
+      - run: npm ci
+      - run: npm run test:e2e
+
   frontend:
     runs-on: ubuntu-latest
     defaults:
