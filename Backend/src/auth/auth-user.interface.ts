@@ -12,4 +12,6 @@ export interface JwtPayload {
   sub: string;
   email: string;
   role: UserRole;
+  // tokenVersion of the user when the token was issued; absent in old tokens.
+  ver?: number;
 }

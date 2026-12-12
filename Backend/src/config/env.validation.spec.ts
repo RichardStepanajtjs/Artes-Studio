@@ -51,7 +51,7 @@ describe('validateEnv', () => {
       SMTP_HOST: undefined,
       SMTP_PORT: 587,
       SMTP_SECURE: false,
-      APP_URL: 'https://artesstudio.traefik.me',
+      APP_URL: 'https://artesdesign.traefik.me',
     });
   });
 
@@ -85,5 +85,68 @@ describe('validateEnv', () => {
     expect(() => validateEnv({ ...valid, APP_URL: 'example.com' })).toThrow(
       /APP_URL/,
     );
+  });
+
+  it('reads a bare JWT_EXPIRES_IN as seconds, not milliseconds', () => {
+    expect(validateEnv({ ...valid, JWT_EXPIRES_IN: '3600' }).JWT_EXPIRES_IN).toBe(
+      '3600s',
+    );
+  });
+
+  it.each(['25h', '2d', '90000', '0'])(
+    'rejects JWT_EXPIRES_IN=%s (max 24 hours)',
+    (value) => {
+      expect(() => validateEnv({ ...valid, JWT_EXPIRES_IN: value })).toThrow(
+        /JWT_EXPIRES_IN/,
+      );
+    },
+  );
+
+  it('accepts JWT_EXPIRES_IN up to 24 hours', () => {
+    expect(() => validateEnv({ ...valid, JWT_EXPIRES_IN: '24h' })).not.toThrow();
+    expect(() => validateEnv({ ...valid, JWT_EXPIRES_IN: '1d' })).not.toThrow();
+  });
+
+  it('defaults the abuse limits', () => {
+    expect(validateEnv(valid)).toMatchObject({
+      MAX_OPEN_COMMISSIONS_PER_USER: 10,
+      MAX_UPLOAD_MB_PER_USER: 500,
+    });
+  });
+
+  it.each(['MAX_OPEN_COMMISSIONS_PER_USER', 'MAX_UPLOAD_MB_PER_USER'])(
+    'rejects a non-positive %s',
+    (name) => {
+      expect(() => validateEnv({ ...valid, [name]: '-1' })).toThrow(name);
+      expect(() => validateEnv({ ...valid, [name]: 'abc' })).toThrow(name);
+    },
+  );
+
+  describe('in production', () => {
+    const production = {
+      ...valid,
+      NODE_ENV: 'production',
+      APP_URL: 'https://artesdesign.be',
+      MAIL_FROM: 'Artes <noreply@artesdesign.be>',
+    };
+
+    it('accepts a complete configuration', () => {
+      expect(() => validateEnv(production)).not.toThrow();
+    });
+
+    it('requires APP_URL to be set and https', () => {
+      expect(() => validateEnv({ ...production, APP_URL: undefined })).toThrow(
+        /APP_URL/,
+      );
+      expect(() =>
+        validateEnv({ ...production, APP_URL: 'http://artesdesign.be' }),
+      ).toThrow(/APP_URL/);
+    });
+
+    it('requires MAIL_FROM', () => {
+      expect(() => validateEnv({ ...production, MAIL_FROM: '' })).toThrow(
+        /MAIL_FROM/,
+      );
+    });
   });
 });

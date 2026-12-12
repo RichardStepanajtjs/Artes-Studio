@@ -34,8 +34,8 @@ docker compose logs -f backend
 
 | URL | What |
 |---|---|
-| https://artesstudio.traefik.me | the site |
-| https://artesstudio.traefik.me/api/health | backend health check |
+| https://artesdesign.traefik.me | the site |
+| https://artesdesign.traefik.me/api/health | backend health check |
 | https://mail.traefik.me | Mailpit: every e-mail the app sends locally ends up here |
 | https://database.traefik.me | mongo-express |
 | https://dashboard.traefik.me | Traefik dashboard |
@@ -64,12 +64,14 @@ The backend validates them at start-up and refuses to start when something requi
 |---|---|---|
 | `MONGODB_URI` | yes | `mongodb://...` |
 | `JWT_SECRET` | yes | at least 32 characters |
-| `JWT_EXPIRES_IN` | no | default `8h` |
+| `JWT_EXPIRES_IN` | no | default `8h`, at most `24h`; a number without unit means seconds |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | no | set both or neither; password 12–72 characters |
 | `UPLOAD_DIR` | no | set to `/data/uploads` (a Docker volume) by compose |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS` | no | without `SMTP_HOST` no mail is sent; locally Mailpit (`mailpit:1025`) |
-| `MAIL_FROM`, `ADMIN_NOTIFY_EMAIL`, `APP_URL` | no | sender, admin notification address, base URL for links |
+| `MAIL_FROM`, `ADMIN_NOTIFY_EMAIL`, `APP_URL` | no | sender, admin notification address, base URL for links; with `NODE_ENV=production`, `MAIL_FROM` and an `https://` `APP_URL` are required |
 | `MAIL_REPLY_TO` | no | Reply-To on all mails (e.g. the contact inbox); without it replies go to `MAIL_FROM` |
+| `MAX_OPEN_COMMISSIONS_PER_USER` | no | default `10`; commissions not yet `complete` per client (admins unlimited) |
+| `MAX_UPLOAD_MB_PER_USER` | no | default `500`; total size of a client's reference files |
 
 Production adds `DOMAIN`, `ACME_EMAIL`, `MONGO_INITDB_ROOT_*` and `MONGO_APP_*`; see
 [`docs/DEPLOY.md`](docs/DEPLOY.md).
@@ -92,12 +94,14 @@ Traefik strips `/api`: the frontend calls `/api/commissions`, the Nest controlle
 ## Tests and checks
 
 ```bash
-cd Backend  && npm run lint && npm test && npm run build
+cd Backend  && npm run lint && npm test && npm run test:e2e && npm run build
 cd Frontend && npx ng test --watch=false --browsers=ChromeHeadless && npm run build
 ```
 
 GitHub Actions (`.github/workflows/ci.yml`) runs the same checks on every push and pull request,
-builds both Docker images, and starts the built backend against MongoDB to check `/health`.
+runs the e2e tests against MongoDB, builds both Docker images, and starts the built backend
+against MongoDB to check `/health`. The e2e specs except `app.e2e-spec.ts` use mocked services and
+also run locally without a database.
 
 ## Conventions
 

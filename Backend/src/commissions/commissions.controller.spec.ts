@@ -1,7 +1,9 @@
 import { JwtService } from '@nestjs/jwt';
+import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { CommissionsController } from './commissions.controller.js';
 import { CommissionsService } from './commissions.service.js';
+import { User } from '../users/schemas/users.schema.js';
 
 describe('CommissionsController', () => {
   let controller: CommissionsController;
@@ -13,6 +15,8 @@ describe('CommissionsController', () => {
       providers: [
         { provide: CommissionsService, useValue: commissionsService },
         { provide: JwtService, useValue: {} },
+        // Used by JwtAuthGuard to check the token version.
+        { provide: getModelToken(User.name), useValue: {} },
       ],
     }).compile();
 

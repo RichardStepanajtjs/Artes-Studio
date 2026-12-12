@@ -1,7 +1,9 @@
 import { JwtService } from '@nestjs/jwt';
+import { getModelToken } from '@nestjs/mongoose';
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersController } from './users.controller.js';
 import { UsersService } from './users.service.js';
+import { User } from './schemas/users.schema.js';
 
 describe('UsersController', () => {
   let controller: UsersController;
@@ -19,6 +21,8 @@ describe('UsersController', () => {
       providers: [
         { provide: UsersService, useValue: usersService },
         { provide: JwtService, useValue: {} },
+        // Used by JwtAuthGuard to check the token version.
+        { provide: getModelToken(User.name), useValue: {} },
       ],
     }).compile();
 

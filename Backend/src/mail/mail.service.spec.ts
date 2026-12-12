@@ -2,7 +2,11 @@ import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import nodemailer from 'nodemailer';
 import { MailService } from './mail.service.js';
-import { passwordResetMail, statusChangedMail } from './mail.templates.js';
+import {
+  newCommissionMail,
+  passwordResetMail,
+  statusChangedMail,
+} from './mail.templates.js';
 
 const message = { to: 'a@example.com', subject: 'Hi', text: 'Hi', html: '' };
 
@@ -95,5 +99,47 @@ describe('mail templates', () => {
     expect(mail.html).toContain('&lt;script&gt;');
     expect(mail.text).toContain('Complete');
     expect(mail.text).toContain('Afgerond');
+  });
+
+  it('lists the commission details in both languages for the studio', () => {
+    const mail = newCommissionMail(
+      {
+        orderNumber: 'AS-2026-0001',
+        name: 'Jane',
+        email: 'jane@example.com',
+        phone: '123',
+        pieceType: 'Pendant',
+        description: 'Gold pendant',
+      } as never,
+      'https://example.com/admin',
+    );
+
+    expect(mail.subject).toContain('AS-2026-0001');
+    expect(mail.text).toContain('Phone: 123');
+    expect(mail.text).toContain('Telefoon: 123');
+    expect(mail.text).toContain('https://example.com/admin');
+    // Empty optional fields are left out instead of printed as "undefined".
+    expect(mail.text).not.toContain('Studio:');
+    expect(mail.text).not.toContain('undefined');
+  });
+
+  it('escapes the description in the studio mail', () => {
+    const mail = newCommissionMail(
+      { name: 'A', description: '<img src=x onerror=alert(1)>' } as never,
+      'https://example.com/admin',
+    );
+
+    expect(mail.html).not.toContain('<img');
+  });
+
+  it('writes a status mail without an order number for old commissions', () => {
+    const mail = statusChangedMail(
+      { name: 'Jane', status: 'in_progress' } as never,
+      'https://example.com/portal',
+    );
+
+    expect(mail.subject).not.toContain('undefined');
+    expect(mail.text).toContain('In progress');
+    expect(mail.text).toContain('In uitvoering');
   });
 });

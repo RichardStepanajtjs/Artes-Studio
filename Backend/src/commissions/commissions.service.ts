@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   Logger,
   NotFoundException,
@@ -9,10 +10,11 @@ import { InjectModel } from '@nestjs/mongoose';
 import { createReadStream, ReadStream } from 'node:fs';
 import { stat, unlink } from 'node:fs/promises';
 import path from 'node:path';
-import { isValidObjectId, Model } from 'mongoose';
+import { isValidObjectId, Model, Types } from 'mongoose';
 import { AuthUser } from '../auth/auth-user.interface.js';
 import { EnvironmentVariables } from '../config/env.validation.js';
 import { MailService } from '../mail/mail.service.js';
+import { User } from '../users/schemas/users.schema.js';
 import {
   newCommissionMail,
   statusChangedMail,
@@ -40,22 +42,40 @@ export class CommissionsService {
   private readonly uploadDir: string;
   private readonly appUrl: string;
   private readonly adminNotifyEmail?: string;
+  private readonly maxOpenCommissions: number;
+  private readonly maxUploadBytes: number;
 
   constructor(
     @InjectModel(Commission.name) private readonly model: Model<Commission>,
     @InjectModel(Counter.name) private readonly counters: Model<Counter>,
+    @InjectModel(User.name) private readonly users: Model<User>,
     config: ConfigService<EnvironmentVariables, true>,
     private readonly mail: MailService,
   ) {
     this.uploadDir = config.get('UPLOAD_DIR', { infer: true });
     this.appUrl = config.get('APP_URL', { infer: true });
     this.adminNotifyEmail = config.get('ADMIN_NOTIFY_EMAIL', { infer: true });
+    this.maxOpenCommissions = config.get('MAX_OPEN_COMMISSIONS_PER_USER', {
+      infer: true,
+    });
+    this.maxUploadBytes =
+      config.get('MAX_UPLOAD_MB_PER_USER', { infer: true }) * 1024 * 1024;
   }
 
   async create(
     dto: CreateCommissionDto,
     user: AuthUser,
   ): Promise<CommissionDocument> {
+    if (user.role !== 'admin') {
+      const open = await this.model
+        .countDocuments({ owner: user.id, status: { $ne: 'complete' } })
+        .exec();
+      if (open >= this.maxOpenCommissions) {
+        throw new ForbiddenException(
+          `You can have at most ${this.maxOpenCommissions} open commissions`,
+        );
+      }
+    }
     const commission = await this.model.create({
       ...dto,
       owner: user.id,
@@ -111,10 +131,17 @@ export class CommissionsService {
     if (!commission) {
       throw new NotFoundException('Commission not found');
     }
-    void this.mail.send({
-      to: commission.email,
-      ...statusChangedMail(commission, `${this.appUrl}/portal`),
-    });
+    // Sent to the account's address, not the free-text contact e-mail of the
+    // form, so the site cannot be used to mail arbitrary addresses.
+    const owner = await this.users.findById(commission.owner).exec();
+    if (owner) {
+      void this.mail.send({
+        to: owner.email,
+        ...statusChangedMail(commission, `${this.appUrl}/portal`),
+      });
+    } else {
+      this.logger.warn(`Owner of commission ${id} no longer exists`);
+    }
     return commission;
   }
 
@@ -149,6 +176,9 @@ export class CommissionsService {
         throw new BadRequestException(
           `A commission can have at most ${MAX_FILES_PER_COMMISSION} files`,
         );
+      }
+      if (user.role !== 'admin') {
+        await this.assertUploadQuota(commission.owner.toString(), files);
       }
       for (const file of files) {
         if (!(await hasValidSignature(file.path, file.originalname))) {
@@ -194,6 +224,26 @@ export class CommissionsService {
       throw new NotFoundException('File not found');
     }
     return { file, stream: createReadStream(filePath) };
+  }
+
+  // Total size of all reference files of one owner, including this upload.
+  private async assertUploadQuota(
+    ownerId: string,
+    files: UploadedReferenceFile[],
+  ): Promise<void> {
+    const [usage] = await this.model
+      .aggregate<{ bytes: number }>([
+        { $match: { owner: new Types.ObjectId(ownerId) } },
+        { $unwind: '$referenceFiles' },
+        { $group: { _id: null, bytes: { $sum: '$referenceFiles.size' } } },
+      ])
+      .exec();
+    const incoming = files.reduce((sum, file) => sum + file.size, 0);
+    if ((usage?.bytes ?? 0) + incoming > this.maxUploadBytes) {
+      throw new BadRequestException(
+        `Upload limit of ${this.maxUploadBytes / 1024 / 1024} MB reached`,
+      );
+    }
   }
 
   // Sequential per year (AS-2026-0001); the counter update is atomic, so

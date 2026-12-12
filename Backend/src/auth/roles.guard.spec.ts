@@ -25,6 +25,17 @@ describe('RolesGuard', () => {
     expect(guard.canActivate(contextFor('admin'))).toBe(true);
   });
 
+  it('rejects a request without an authenticated user with 403', () => {
+    vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(['admin']);
+    const context = {
+      getHandler: () => undefined,
+      getClass: () => undefined,
+      switchToHttp: () => ({ getRequest: () => ({}) }),
+    } as unknown as ExecutionContext;
+
+    expect(() => guard.canActivate(context)).toThrow(ForbiddenException);
+  });
+
   it('rejects a user on an admin route with 403', () => {
     vi.spyOn(reflector, 'getAllAndOverride').mockReturnValue(['admin']);
     expect(() => guard.canActivate(contextFor('user'))).toThrow(
