@@ -11,6 +11,11 @@ backend. MongoDB is only reachable on an internal Docker network.
 | `mongo/init-mongo.js` | creates the least-privilege app user on first start |
 | `scripts/backup-mongo.sh` | daily backup of the database and uploads |
 
+Hardening that is already in the compose files: each container only gets the variables it
+needs (no shared `env_file`), Traefik reads Docker through a read-only socket proxy instead of
+the Docker socket, all containers run with `no-new-privileges` and rotated logs, and the
+backend runs with a read-only filesystem, no capabilities and memory/process limits.
+
 ## 0. Hosting at Hetzner
 
 Everything runs at Hetzner, split over two products:
@@ -35,11 +40,37 @@ Create the server in the Cloud Console:
 
 Hetzner Cloud blocks outgoing ports 25 and 465; mail therefore uses port 587 (section 3).
 
-On the server:
+Check the IPv4 address in the Cloud Console before connecting; a wrong address shows up as
+`Connection timed out`, not as a refused login. On Windows, generate the key in PowerShell
+with `ssh-keygen -t ed25519` (no extra arguments) and use `$env:USERPROFILE\.ssh\...` paths.
 
-- Install Docker Engine and the compose plugin: https://docs.docker.com/engine/install/
-- Create a non-root user in the `docker` group and log in over SSH with a key only
-  (`PasswordAuthentication no` in `/etc/ssh/sshd_config`).
+On the server, as root:
+
+- Create the deploy user first, then give it your key and test the login **before** locking
+  root out:
+
+  ```bash
+  adduser artes-studio
+  usermod -aG sudo artes-studio
+  rsync --archive --chown=artes-studio:artes-studio ~/.ssh /home/artes-studio
+  ```
+
+  Log in as `artes-studio` in a second terminal. Only when that works, create
+  `/etc/ssh/sshd_config.d/00-hardening.conf` (files in this directory win over the main
+  config, and the first value read wins, hence the `00-`):
+
+  ```
+  PermitRootLogin no
+  PasswordAuthentication no
+  KbdInteractiveAuthentication no
+  ```
+
+  Then `sudo sshd -t && sudo systemctl restart ssh`, and check with
+  `sudo sshd -T | grep -Ei 'permitroot|passwordauth'`.
+- Install Docker Engine and the compose plugin from Docker's apt repository
+  (https://docs.docker.com/engine/install/ubuntu/), not the Ubuntu `docker.io` package, and
+  add the user to the `docker` group (`sudo usermod -aG docker artes-studio`, log in again).
+  Test with `docker run --rm hello-world`.
 - Enable automatic security updates: `sudo apt install unattended-upgrades` and
   `sudo dpkg-reconfigure -plow unattended-upgrades`.
 - Host firewall as a second layer:
@@ -59,21 +90,22 @@ On the server:
 
 ### DNS
 
-konsoleH creates the DNS zone for the domain and points it at the webhosting plan. Change only
-the web records to the Cloud server and keep the mail records:
+The DNS zone is edited in the Hetzner Console (*DNS*), which already contains the records for
+the webhosting plan. Do not choose custom name servers. Change only the web records to the
+Cloud server and keep everything that belongs to mail:
 
 | Record | Value |
 |---|---|
-| `A` for `@` (and `www` if present) | IPv4 of the Cloud server |
-| `AAAA` for `@` | IPv6 of the Cloud server (or delete the record) |
-| `MX` | unchanged (Hetzner mail) |
-| SPF (`TXT` on `@`) | unchanged; if missing, use the value konsoleH suggests |
-| DKIM | enable DKIM for the domain in konsoleH; it adds the `TXT` record |
-| DMARC (`TXT` on `_dmarc`) | `v=DMARC1; p=none; rua=mailto:info@<DOMAIN>` |
+| `A` for `@` | IPv4 of the Cloud server |
+| `AAAA` for `@` | IPv6 of the Cloud server. The console shows a network such as `2a01:4f8:x:y::/64`; the server's address is that prefix with `1`: `2a01:4f8:x:y::1` (entering the `/64` gives "invalid address") |
+| `www` | no record: Traefik only serves the bare domain |
+| `MX`, SPF (`TXT` on `@`), `SRV`, `autoconfig`/`autodiscover` | unchanged (Hetzner mail) |
+| DKIM (`TXT` on `default<nnnn>._domainkey`) | unchanged; konsoleH creates it when DKIM is enabled |
+| DMARC (`TXT` on `_dmarc`) | add: `v=DMARC1; p=none; rua=mailto:info@<DOMAIN>` |
 
-Let's Encrypt can only issue the certificate once `A`/`AAAA` resolve to the server and port 443
-is open. Check with `nslookup <DOMAIN>`. After a few weeks without delivery problems, raise
-DMARC to `p=quarantine`.
+Check with `nslookup <DOMAIN>` and `nslookup -type=AAAA <DOMAIN>`. Let's Encrypt can only issue
+the certificate once both resolve to the server and port 443 is reachable from the internet
+(see section 5). After a few weeks without delivery problems, raise DMARC to `p=quarantine`.
 
 ### Mailboxes
 
@@ -83,23 +115,58 @@ Create two mailboxes in konsoleH:
 - `noreply@<DOMAIN>`: only used by the backend to log in to SMTP. Give it a long random
   password (`openssl rand -base64 32`).
 
-The SMTP host for these mailboxes is shown in konsoleH (usually `mail.your-server.de`).
+The SMTP host for these mailboxes is shown in konsoleH (*E-mail → mailbox → settings*) and is
+usually `mail.your-server.de`; use it as is, it is not a placeholder.
 
 ## 3. Configuration
 
+The repository is private, so the server gets its own read-only **deploy key**:
+
+```bash
+ssh-keygen -t ed25519 -f ~/.ssh/github_deploy -N "" -C "artes-server"
+cat ~/.ssh/github_deploy.pub     # GitHub → repo → Settings → Deploy keys → Add (no write access)
+cat >> ~/.ssh/config <<'CFG'
+Host github.com
+  IdentityFile ~/.ssh/github_deploy
+  IdentitiesOnly yes
+CFG
+ssh -T git@github.com            # "successfully authenticated"
+```
+
+Run `ssh-keygen` on the server, not in PowerShell on your own computer.
+
 ```bash
 sudo mkdir -p /opt/artes && sudo chown "$USER" /opt/artes
-git clone https://github.com/RichardStepanajtjs/Artes-Studio.git /opt/artes
+git clone git@github.com:RichardStepanajtjs/Artes-Studio.git /opt/artes
 cd /opt/artes
 cp .env.example .env
 chmod 600 .env
+nano .env
 ```
 
-Fill in `.env`. Production-specific values:
+Pitfalls when filling in `.env`:
+
+- Remove the `#` in front of every production variable you set; a commented-out line is not
+  read. Copying from a markdown preview can turn `#` into `\#`; fix that with
+  `sed -i 's/^\\#/#/' .env`.
+- Keep exactly one `MONGODB_URI` line (the production one, host `database`).
+- `NODE_ENV=production` is set in the backend image; the backend then refuses to start without
+  an `https://` `APP_URL` and a `MAIL_FROM`.
+- `JWT_EXPIRES_IN` may be at most `24h`. A number without unit means seconds.
+
+Check the result without starting anything; this prints nothing when all required variables
+are set, and names the missing one otherwise:
+
+```bash
+docker compose --env-file .env -f Traefik/traefik.prod.yml config --quiet
+docker compose -f docker-compose.prod.yml config --quiet
+```
+
+Production-specific values:
 
 | Variable | Value |
 |---|---|
-| `DOMAIN` | e.g. `artesstudio.com` |
+| `DOMAIN` | `artesdesign.be` (bare domain, no `https://`) |
 | `ACME_EMAIL` | address for Let's Encrypt expiry notices, e.g. `info@<DOMAIN>` |
 | `APP_URL` | `https://<DOMAIN>` (used in e-mail links) |
 | `MONGO_INITDB_ROOT_USERNAME` / `_PASSWORD` | root user, only used for backups/maintenance |
@@ -114,6 +181,8 @@ Fill in `.env`. Production-specific values:
 | `MAIL_FROM` | `Artes Studio <noreply@<DOMAIN>>` (must match `SMTP_USER`) |
 | `MAIL_REPLY_TO` | `info@<DOMAIN>` |
 | `ADMIN_NOTIFY_EMAIL` | `info@<DOMAIN>` |
+| `MAX_OPEN_COMMISSIONS_PER_USER` | optional, default `10`: open (not complete) commissions per client |
+| `MAX_UPLOAD_MB_PER_USER` | optional, default `500`: total reference files per client |
 
 Generate every password with `openssl rand -base64 32`. URL-encode the app password in
 `MONGODB_URI` if it contains `/`, `+` or `=` (or generate it with `openssl rand -hex 32`).
@@ -136,13 +205,53 @@ docker compose -f docker-compose.prod.yml logs backend
 curl -fsS https://<DOMAIN>/api/health               # {"status":"ok"}
 ```
 
+Traefik needs `--env-file .env` for **every** command, `down` included (it reads `ACME_EMAIL`
+from the root `.env`). Stopping everything:
+
+```bash
+docker compose -f docker-compose.prod.yml down
+docker compose --env-file .env -f Traefik/traefik.prod.yml down
+```
+
+Never add `-v` to `down`: that deletes the volumes with the database, the uploads and the
+certificates.
+
 The init script creates the app user only when the `mongo-data` volume is empty. If you change
 `MONGO_APP_*` later, update the user by hand in `mongosh` (or start from an empty volume).
 
 The admin account is created from `ADMIN_EMAIL`/`ADMIN_PASSWORD` when it does not exist yet.
 Changing these values later does not change an existing account; use the password reset instead.
+Once you have logged in as admin, remove `ADMIN_PASSWORD` from `.env` and run
+`docker compose -f docker-compose.prod.yml up -d` so the password is no longer in the container.
 
-## 5. Updates
+A password reset logs the account out everywhere: tokens issued before the reset stop working.
+
+## 5. Private test before going live
+
+Test the running site before the public can reach it, by limiting the web ports to your own
+IP address in the Cloud Firewall:
+
+1. Find your public IP (for example `curl -4 ifconfig.me` on your own computer).
+2. Cloud Console → *Firewalls* → the server's firewall: change the inbound rules for TCP 80 and
+   443 from *Any* to `<your IP>/32`. Leave port 22 as it is.
+3. Start the stack (section 4).
+
+Let's Encrypt cannot reach the server during this test, so Traefik serves its own
+self-signed certificate and the browser shows a warning; accept it for the test only. Use
+`curl -k` for command-line checks. Work through the checklist in section 8.
+
+To go live, set 80 and 443 back to *Any* and restart Traefik so it requests the certificate
+at once:
+
+```bash
+docker compose --env-file .env -f Traefik/traefik.prod.yml restart traefik
+docker logs traefik 2>&1 | grep -i acme
+```
+
+After several failed attempts Let's Encrypt rate-limits the domain for about an hour; wait and
+restart Traefik again instead of retrying in a loop.
+
+## 6. Updates
 
 ```bash
 cd /opt/artes
@@ -153,18 +262,24 @@ docker image prune -f
 
 Update Traefik the same way with `Traefik/traefik.prod.yml` after changing its image tag.
 
-## 6. Backups
+## 7. Backups
 
 Hetzner Cloud *Backups* (section 1) keep daily snapshots of the whole server. On top of that,
 `scripts/backup-mongo.sh` writes `mongo-<timestamp>.archive.gz` (a `mongodump` of all databases)
 and `uploads-<timestamp>.tar.gz` (the reference files) to `/var/backups/artes` and deletes files
-older than 14 days. `BACKUP_DIR` and `RETENTION_DAYS` override the defaults.
+older than 14 days. `BACKUP_DIR` and `RETENTION_DAYS` override the defaults. The root password
+is passed to `mongodump` through a temporary file with mode 600 inside the container, so it
+never shows up in `ps`.
 
 ```bash
 sudo mkdir -p /var/backups/artes && sudo chown "$USER" /var/backups/artes
 crontab -e
 # 0 3 * * * /opt/artes/scripts/backup-mongo.sh >> /var/backups/artes/backup.log 2>&1
 ```
+
+Watch the disk: `df -h /` and `docker system df`. The uploads (at most
+`MAX_UPLOAD_MB_PER_USER` per client), the database and 14 days of backups share the server's
+disk. When it passes about 70 %, attach a Hetzner Volume and move `/var/backups/artes` there.
 
 Backups on the same server do not survive losing the server. Copy them off-site regularly,
 for example with `rclone sync /var/backups/artes remote:artes-backups` in the same cron line
@@ -174,21 +289,28 @@ for example with `rclone sync /var/backups/artes remote:artes-backups` in the sa
 
 ```bash
 # Database (replaces existing documents in the dumped collections)
-docker exec -i database sh -c 'mongorestore --archive --gzip --drop \
-  --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" \
-  --authenticationDatabase admin' < /var/backups/artes/mongo-<timestamp>.archive.gz
+docker exec -i database sh -c '
+  umask 077; cfg="$(mktemp)"; trap "rm -f \"$cfg\"" EXIT
+  printf "password: \"%s\"\n" "$MONGO_INITDB_ROOT_PASSWORD" > "$cfg"
+  mongorestore --archive --gzip --drop --config "$cfg" \
+    --username "$MONGO_INITDB_ROOT_USERNAME" --authenticationDatabase admin
+' < /var/backups/artes/mongo-<timestamp>.archive.gz
 
-# Uploads
-docker exec -i backend tar -xzf - -C /data < /var/backups/artes/uploads-<timestamp>.tar.gz
+# Uploads (the backend's filesystem is read-only except the uploads volume)
+docker exec -i backend tar -xzf - -C /data/uploads --strip-components=1 \
+  < /var/backups/artes/uploads-<timestamp>.tar.gz
 ```
 
 Test a restore on a scratch server now and then; an untested backup is not a backup.
 
-## 7. Checklist after deploying
+## 8. Checklist after deploying
 
 - `https://<DOMAIN>` loads with a valid certificate; `http://` redirects to `https://`.
-- Response headers include `Strict-Transport-Security` and `Content-Security-Policy`.
-- Port 8080 and the Traefik dashboard are not reachable; MongoDB is not reachable from outside.
+- Response headers include `Strict-Transport-Security` and `Content-Security-Policy`; the page
+  makes no requests to other hosts (fonts are served by the site itself).
+- Ports 8080, 27017 and 2375 and the Traefik dashboard are not reachable from outside.
+- `docker inspect backend --format '{{.HostConfig.ReadonlyRootfs}} {{.HostConfig.CapDrop}}'`
+  prints `true [ALL]`; `docker exec database env` shows no `JWT_SECRET` or `SMTP_PASS`.
 - Log in as admin, create a commission as a client, upload a file, change its status, and
   check that both e-mails arrive (the new-commission notice in `info@`).
 - Request a password reset to the address shown on [mail-tester.com](https://www.mail-tester.com);
