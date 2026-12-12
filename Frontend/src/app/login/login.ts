@@ -20,8 +20,9 @@ export class LoginComponent {
 
   // View State
   activeTab: 'login' | 'signup' = 'login';
-  // Read before the constructor effect rewrites the query string.
-  private resetToken = new URLSearchParams(window.location.search).get('reset');
+  // Read before the constructor effect rewrites the URL. New links carry the
+  // token in the fragment (#reset=), older ones in the query string.
+  private resetToken = readResetToken();
   isRecoveryMode = Boolean(this.resetToken);
   passwordVisible = false;
   
@@ -118,7 +119,9 @@ export class LoginComponent {
       const qs = `?theme=${theme}&lang=${lang}`;
       
       try {
-        history.replaceState(null, '', window.location.pathname + qs + window.location.hash);
+        // Drops the reset token from the address bar and browser history.
+        const hash = /reset=/.test(window.location.hash) ? '' : window.location.hash;
+        history.replaceState(null, '', window.location.pathname + qs + hash);
       } catch (e) {}
 
       document.title = lang === 'nl' ? 'Inloggen — ARTES STUDIO' : 'Login — ARTES STUDIO';
@@ -242,4 +245,9 @@ export class LoginComponent {
     if (err.status === 0 || err.status >= 500) return this.t()['error.server'];
     return this.t()[fallback];
   }
+}
+
+function readResetToken(): string | null {
+  const fromHash = new URLSearchParams(window.location.hash.slice(1)).get('reset');
+  return fromHash ?? new URLSearchParams(window.location.search).get('reset');
 }

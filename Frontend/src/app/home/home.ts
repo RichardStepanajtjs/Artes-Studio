@@ -6,6 +6,7 @@ import { ThemeService } from '../services/theme.service';
 import { LanguageService } from '../services/language.service';
 import { RouterLink, ActivatedRoute } from '@angular/router';
 import { switchMap, of } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { RingTheme } from '../models/ringtheme.models';
 import { LoginService } from '../services/login.service';
 import { CommissionService } from '../services/commission.service';
@@ -39,7 +40,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   currentView: 'home' | 'commission' = 'home';
   isAuthenticated = this.loginService.isLoggedIn;
   submitStatus: '' | 'submit.sending' | 'submit.sent' | 'submit.loginRequired' | 'submit.failed'
-    | 'submit.uploadFailed' = '';
+    | 'submit.uploadFailed' | 'submit.limitReached' | 'submit.quotaReached' = '';
   fileError: '' | 'files.tooMany' | 'files.rejected' = '';
   readonly acceptedFiles = ALLOWED_FILE_EXTENSIONS.join(',');
   
@@ -181,7 +182,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "cta.desc": "A sketch, a reference photo, a stone spec sheet — attach it as it comes. I'll come back with a scope and a turnaround.",
       "cta.startCommission": "Start a commission",
       "cta.orEmail": "Or email directly at ",
-      "cta.emailAddress": "info@artesstudio.com",
+      "cta.emailAddress": "info@artesdesign.be",
       "cta.deliv1": "CAD file (STL / 3DM)",
       "cta.deliv2": "Technical drawing",
       "cta.deliv3": "Photoreal renders",
@@ -218,6 +219,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "submit.failed": "Sending failed. Check the fields and try again.",
       "submit.portalLink": "Go to the portal",
       "submit.uploadFailed": "Your design was sent, but the files could not be uploaded. Please email them instead.",
+      "submit.limitReached": "You have reached the maximum number of open commissions. Contact us if you need more.",
+      "submit.quotaReached": "Your design was sent, but your upload limit is reached. Please email the files instead.",
       "files.hint": "JPG, PNG, WEBP, PDF, STL, 3DM or OBJ · max. 20 MB per file, 10 files",
       "files.tooMany": "You can attach up to 10 files.",
       "files.rejected": "Some files were skipped: only JPG, PNG, WEBP, PDF, STL, 3DM or OBJ up to 20 MB.",
@@ -266,15 +269,12 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "compare.desc": "Sleep om de CAD-render te vergelijken met het afgewerkte, gegoten stuk.",
       "compare.tagLeft": "CAD render",
       "compare.tagRight": "Eindstuk",
-      "compare.note1": "Placeholder — vervang door ",
-      "compare.note2": " en ",
-      "compare.note3": " om je eigen voor-en-na te tonen.",
       "cta.eyebrow": "Volgend ontwerp",
       "cta.title": "Stuur wat je hebt.",
       "cta.desc": "Een schets, een referentiefoto, een steenspecificatie — voeg het toe zoals het is. Ik kom terug met een scope en een doorlooptijd.",
       "cta.startCommission": "Start een ontwerp",
       "cta.orEmail": "Of mail rechtstreeks naar ",
-      "cta.emailAddress": "info@artesstudio.com",
+      "cta.emailAddress": "info@artesdesign.be",
       "cta.deliv1": "CAD-bestand (STL / 3DM)",
       "cta.deliv2": "Technische tekening",
       "cta.deliv3": "Fotorealistische renders",
@@ -311,6 +311,8 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       "submit.failed": "Versturen mislukt. Controleer de velden en probeer opnieuw.",
       "submit.portalLink": "Naar het portaal",
       "submit.uploadFailed": "Je ontwerp is verstuurd, maar de bestanden konden niet geüpload worden. Mail ze ons liever.",
+      "submit.limitReached": "Je hebt het maximum aantal openstaande opdrachten bereikt. Neem contact op als je er meer nodig hebt.",
+      "submit.quotaReached": "Je ontwerp is verstuurd, maar je uploadlimiet is bereikt. Mail de bestanden ons liever.",
       "files.hint": "JPG, PNG, WEBP, PDF, STL, 3DM of OBJ · max. 20 MB per bestand, 10 bestanden",
       "files.tooMany": "Je kunt maximaal 10 bestanden toevoegen.",
       "files.rejected": "Sommige bestanden zijn overgeslagen: alleen JPG, PNG, WEBP, PDF, STL, 3DM of OBJ tot 20 MB.",
@@ -447,9 +449,15 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
         this.submitStatus = 'submit.sent';
         this.clearSubmittedForm();
       },
-      error: () => {
+      error: (err: HttpErrorResponse) => {
         // The commission exists even when only the file upload failed.
-        this.submitStatus = created ? 'submit.uploadFailed' : 'submit.failed';
+        if (created) {
+          this.submitStatus = /upload limit/i.test(err.error?.message ?? '')
+            ? 'submit.quotaReached'
+            : 'submit.uploadFailed';
+        } else {
+          this.submitStatus = err.status === 403 ? 'submit.limitReached' : 'submit.failed';
+        }
         if (created) this.clearSubmittedForm();
         else this.commissionForm.enable();
       }
