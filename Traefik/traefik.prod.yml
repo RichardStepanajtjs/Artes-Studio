@@ -1,18 +1,49 @@
 # Production Traefik: Let's Encrypt certificates, no dashboard, no insecure ports.
-# Start from the repo root so ACME_EMAIL is read from the root .env:
+# Start (and stop) from the repo root so ACME_EMAIL is read from the root .env:
 #   docker compose --env-file .env -f Traefik/traefik.prod.yml up -d
+#   docker compose --env-file .env -f Traefik/traefik.prod.yml down
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
 services:
+  # Traefik is internet-facing, so it gets no Docker socket. This proxy only allows
+  # reading containers and networks (no POST), on a network nothing else joins.
+  socket-proxy:
+    <<: *hardening
+    image: tecnativa/docker-socket-proxy:3.4
+    container_name: socket-proxy
+    environment:
+      - CONTAINERS=1
+      - NETWORKS=1
+      - POST=0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    mem_limit: 64m
+    networks:
+      - docker-api
+
   traefik:
+    <<: *hardening
     image: traefik:v3.6.7
-    restart: unless-stopped
     container_name: traefik
+    depends_on:
+      - socket-proxy
+    mem_limit: 256m
     networks:
       - gateway
+      - docker-api
     ports:
       - "80:80"
       - "443:443"
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - letsencrypt:/letsencrypt
 
     command:
@@ -28,6 +59,7 @@ services:
       - "--certificatesresolvers.letsencrypt.acme.tlschallenge=true"
 
       - "--providers.docker=true"
+      - "--providers.docker.endpoint=tcp://socket-proxy:2375"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=gateway"
 
@@ -38,6 +70,8 @@ services:
 networks:
   gateway:
     name: gateway
+  docker-api:
+    internal: true
 
 volumes:
   letsencrypt:
