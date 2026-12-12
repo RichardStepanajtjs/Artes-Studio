@@ -34,8 +34,8 @@ docker compose logs -f backend
 
 | URL | What |
 |---|---|
-| https://artesstudio.traefik.me | the site |
-| https://artesstudio.traefik.me/api/health | backend health check |
+| https://artesdesign.traefik.me | the site |
+| https://artesdesign.traefik.me/api/health | backend health check |
 | https://mail.traefik.me | Mailpit: every e-mail the app sends locally ends up here |
 | https://database.traefik.me | mongo-express |
 | https://dashboard.traefik.me | Traefik dashboard |

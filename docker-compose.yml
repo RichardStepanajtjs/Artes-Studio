@@ -5,7 +5,7 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.frontend.rule=Host(`artesstudio.traefik.me`)"
+      - "traefik.http.routers.frontend.rule=Host(`artesdesign.traefik.me`)"
       - "traefik.http.routers.frontend.entrypoints=websecure"
       - "traefik.http.routers.frontend.tls=true"
       - "traefik.http.services.frontend.loadbalancer.server.port=4200"
@@ -29,7 +29,7 @@ services:
       - uploads:/data/uploads
     labels:
       - "traefik.enable=true" 
-      - "traefik.http.routers.backend.rule=Host(`artesstudio.traefik.me`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.backend.rule=Host(`artesdesign.traefik.me`) && PathPrefix(`/api`)"
       - "traefik.http.routers.backend.entrypoints=websecure"
       - "traefik.http.routers.backend.tls=true"
       - "traefik.http.middlewares.api-strip.stripprefix.prefixes=/api"

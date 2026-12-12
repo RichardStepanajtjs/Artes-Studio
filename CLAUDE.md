@@ -23,8 +23,8 @@ hun commissions. Een admin beheert alle commissions.
 
 Routing via Traefik:
 
-- `https://artesstudio.traefik.me` → frontend (nginx, poort 4200)
-- `https://artesstudio.traefik.me/api/*` → backend (poort 3000). Traefik **stript `/api`**:
+- `https://artesdesign.traefik.me` → frontend (nginx, poort 4200)
+- `https://artesdesign.traefik.me/api/*` → backend (poort 3000). Traefik **stript `/api`**:
   de frontend roept `/api/commissions` aan, de Nest-controller heet `commissions`.
 - `https://database.traefik.me` → mongo-express
 - `https://dashboard.traefik.me` → Traefik-dashboard

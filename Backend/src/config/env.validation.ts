@@ -97,7 +97,7 @@ export function validateEnv(
   }
   const mailFrom =
     (config.MAIL_FROM as string | undefined) ||
-    'Artes Studio <no-reply@artesstudio.traefik.me>';
+    'Artes Studio <no-reply@artesdesign.traefik.me>';
   // Optional contact inbox for replies to mails sent from MAIL_FROM.
   const mailReplyTo = (config.MAIL_REPLY_TO as string | undefined) || undefined;
   // Receives new-commission notifications; falls back to the admin account.
@@ -106,7 +106,7 @@ export function validateEnv(
 
   // Base URL for links in e-mails, such as the password reset link.
   const appUrl = (
-    (config.APP_URL as string | undefined) || 'https://artesstudio.traefik.me'
+    (config.APP_URL as string | undefined) || 'https://artesdesign.traefik.me'
   ).replace(/\/+$/, '');
   if (!/^https?:\/\//.test(appUrl)) {
     errors.push('APP_URL must be an http:// or https:// URL');

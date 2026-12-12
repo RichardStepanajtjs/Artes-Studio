@@ -51,7 +51,7 @@ describe('validateEnv', () => {
       SMTP_HOST: undefined,
       SMTP_PORT: 587,
       SMTP_SECURE: false,
-      APP_URL: 'https://artesstudio.traefik.me',
+      APP_URL: 'https://artesdesign.traefik.me',
     });
   });
 
